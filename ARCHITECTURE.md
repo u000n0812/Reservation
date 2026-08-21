@@ -187,23 +187,37 @@ Adapter는 사이트별 원본 응답(HTTP status, JSON 필드, HTML 텍스트 �
 
 ---
 
-## 7. 데이터 모델 개요 (개념적, 코드 아님)
+## 7. 데이터 모델 (Stage 2에서 구현됨)
 
-Stage 문서 단계에서는 스키마를 코드로 구현하지 않으며, 아래는 이후 설계의 기준이 되는 개념 모델이다.
+구현 위치: `backend/app/models/`, 마이그레이션: `backend/migrations/versions/0001_initial_schema.py`.
 
-- **Area**: 강남 / 홍대
-- **Cafe**: Area에 속함, Adapter 매핑 정보 보유
-- **Program**: Cafe에 속함
-- **Session**: Program + 날짜 + 회차 시간
-- **Watch**: 사용자가 등록한 감시 단위. Cafe + Program + (다중) Date + (다중) Session 참조,
-  Priority, Notification Channels, Repeat 설정, Pause/Resume 상태를 가짐
-- **AvailabilityEpisode**: Session 단위로 관리되는 OPEN/CLOSED 상태, 시작/종료 시각(Asia/Seoul,
-  timezone-aware), 마지막 관측 상태, 마지막 알림 발송 시각
-- **NotificationLog**: 발송 이력(채널, 성공/실패, 실패 사유) — Webhook URL 등 민감정보는 저장하지 않음
-- **SourceHealth**: Source(Adapter)별 최근 상태(정상/오류), 마지막 성공 조회 시각
+| Entity | 테이블 | 역할 |
+|---|---|---|
+| **Area** | `area` | 강남 / 홍대 (`AreaCode` enum, unique) |
+| **Cafe** | `cafe` | Area에 속함. `adapter_key`로 Source Adapter에 매핑 |
+| **Program** | `program` | Cafe에 속한 테마/프로그램 |
+| **Session** | `session` | Program + 날짜(`session_date`) + 회차 시간(`start_time`). Asia/Seoul 벽시계 기준 |
+| **WatchRule** | `watch_rule` | 사용자가 등록한 감시 단위. Priority, ACTIVE/PAUSED, 알림 채널 3종, Repeat 설정, `alert_on_initial_available`, `last_checked_at` / `last_successful_check_at` / `last_notification_at` 보유 |
+| **WatchTarget** | `watch_target` | (WatchRule, Session) 쌍. **하나의 WatchRule이 여러 날짜·여러 회차를 감시하는 수단**이며 실제 polling 단위 |
+| **AvailabilityState** | `availability_state` | Session별 최신 관측 상태 (1 Session : 1 row) |
+| **AvailabilityEpisode** | `availability_episode` | Session별 AVAILABLE 구간. `closed_at IS NULL`에 걸린 **부분 unique index**로 Session당 열린 Episode를 최대 1개로 강제 |
+| **NotificationEvent** | `notification_event` | (WatchRule, Episode, Channel)별 발송 이력과 성공/실패 사유. Webhook URL 등 민감정보 컬럼 없음 |
+| **SourceHealth** | `source_health` | Cafe별 최근 상태/마지막 성공·실패 시각 (1 Cafe : 1 row) |
 
-모든 datetime 컬럼은 timezone-aware이며 `Asia/Seoul` 기준으로 다룬다 (저장은 UTC로 하고 표시 시 변환하는
-방식도 허용되나, naive datetime은 금지).
+설계 근거:
+- **WatchRule / WatchTarget 분리**: 설정은 Rule에, 감시 대상(날짜×회차)은 Target에 둠으로써 하나의 Rule이
+  여러 날짜와 여러 회차를 동시에 관리한다 (`REQUIREMENTS.md` §2).
+- **Availability는 Session 단위**: §4.2의 Episode 상태 머신이 회차 단위로 독립 관리되므로, 여러 WatchRule이
+  같은 Session을 감시해도 Episode는 하나만 존재한다. 알림 중복 여부는 `NotificationEvent`가
+  (WatchRule × Episode) 단위로 판단한다.
+- **열린 Episode 유일성**: 부분 unique index가 재시작 후 동일 `AVAILABLE`을 새 Episode로 잘못 여는 것을
+  DB 레벨에서 차단한다 (`REQUIREMENTS.md` §8).
+
+### 7.1 Timezone 구현
+- `app/core/time.py`가 `APP_TIMEZONE = Asia/Seoul`과 `now_utc/now_kst/to_utc/to_kst/ensure_aware`를 제공한다.
+- 모든 datetime 컬럼은 `app/db/types.py`의 `TZDateTime` TypeDecorator를 사용한다. 저장 시 UTC로 정규화하고
+  조회 시 UTC tzinfo를 다시 부착하므로, **naive datetime은 저장 단계에서 거부**되며 round-trip 결과도 항상
+  timezone-aware다. (SQLite는 offset을 보존하지 못하므로 이 계층이 필수다)
 
 ---
 
