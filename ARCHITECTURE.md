@@ -85,17 +85,45 @@ Adapter 구현으로 끝나야 하며, core monitoring 로직을 수정해서는
 
 ### 3.2 인터페이스: `CafeAdapter` (= `ProviderAdapter`)
 
-모든 Adapter는 최소 아래 기능을 제공하는 공통 인터페이스를 구현한다. (아래는 개념적 정의이며, 실제 시그니처는
-코드 Stage에서 확정한다)
+구현 위치: `backend/app/adapters/base.py`. 모든 메서드는 `async`이며, 모든 Adapter가 아래를 구현한다.
 
 | 메서드 | 역할 |
 |---|---|
-| `list_programs()` | 해당 카페가 제공하는 프로그램(테마) 목록 조회 |
-| `list_sessions(program, date)` | 특정 프로그램의 특정 날짜에 대한 회차 목록 조회 |
-| `get_availability(session)` | 특정 회차의 예약 가능 상태를 조회하여 정규화된 상태(§ `REQUIREMENTS.md` 3)로 반환 |
-| `verify_bookable(session)` | 실제로 예약 가능한지 재검증 (목록/캘린더 표시만으로 `AVAILABLE`을 확정하지 않기 위함) |
-| `get_booking_url(session)` | 알림 클릭 시 이동할 예약 페이지 URL 반환 |
-| `health_check()` | Adapter/Source가 정상적으로 응답하는지 점검 (Source Health 화면에서 사용) |
+| `list_programs() -> list[ProgramInfo]` | 해당 카페가 제공하는 프로그램(테마) 목록 조회 |
+| `list_sessions(program_external_id, on_date) -> list[SessionInfo]` | 특정 프로그램의 특정 날짜에 대한 회차 목록 조회 (미운영 시 빈 리스트) |
+| `get_availability(session) -> AvailabilityResult` | 회차의 예약 가능 상태를 정규화된 상태(`REQUIREMENTS.md` §3)로 반환 |
+| `verify_bookable(session) -> bool` | 실제 예약 가능 여부 재검증 (목록 표시만으로 `AVAILABLE`을 확정하지 않기 위함) |
+| `get_booking_url(session) -> str` | 알림 클릭 시 이동할 예약 페이지 URL 반환 |
+| `health_check() -> HealthCheckResult` | Source가 정상 응답하는지 점검 (Source Health 화면에서 사용) |
+
+추가 속성: `adapter_key`(= `Cafe.adapter_key`, `SOURCE_CATALOG.md`와 일치),
+`min_poll_interval_seconds`(해당 Source의 하드 rate limit — Priority로 단축 불가).
+
+**DTO는 ORM 모델이 아니다.** Adapter는 `ProgramInfo` / `SessionInfo` / `AvailabilityResult` /
+`HealthCheckResult`(모두 frozen dataclass)만 반환하며 DB session을 알지 못한다. 저장 여부는 core가 결정한다.
+
+#### 3.2.1 Isolation 계층 (`app/adapters/isolation.py`)
+Adapter 구현 품질에 의존하지 않고 규칙을 강제하기 위해, core는 Adapter를 직접 호출하지 않고 아래 wrapper를 쓴다.
+
+| 함수 | 보장 |
+|---|---|
+| `safe_get_availability` | 어떤 예외가 나도 `ERROR`로 변환. **절대 `SOLD_OUT`이 되지 않음** |
+| `safe_verify_bookable` | 검증 실패 시 `None` 반환 (예외 전파 없음) |
+| `resolve_availability` | `AVAILABLE`일 때만 `verify_bookable`을 호출하는 재검증 규칙 적용 |
+| `safe_health_check` | 예외를 `healthy=False`로 변환 |
+| `gather_availability` / `gather_health` | 여러 Source를 동시 실행하되 서로 격리 (호출 순서 보존) |
+
+`resolve_availability`의 재검증 판정:
+- `get_availability` → `AVAILABLE` + `verify_bookable` → `True` ⇒ **`AVAILABLE`**
+- `get_availability` → `AVAILABLE` + `verify_bookable` → `False` ⇒ **`UNKNOWN`**
+  (목록과 검증이 어긋난 것일 뿐 "매진"의 근거가 아니므로 `SOLD_OUT`으로 만들지 않는다. `UNKNOWN`은 진행 중인
+  Episode를 종료시키지 않아 안전한 쪽으로 동작한다.)
+- `get_availability` → `AVAILABLE` + 검증 호출 자체가 실패 ⇒ **`ERROR`**
+- `AVAILABLE`이 아닌 상태 ⇒ 재검증을 호출하지 않고 그대로 반환
+
+#### 3.2.2 Registry (`app/adapters/registry.py`)
+`adapter_key → Adapter` 매핑을 **명시적 등록**으로만 관리한다. 자동 탐색(scan)은 하지 않으며, 미등록 key 조회 시
+`SOURCE_CATALOG.md` 등록이 필요하다는 안내와 함께 `KeyError`를 낸다.
 
 ### 3.3 구현 우선순위
 Adapter가 예약 정보를 획득하는 방식은 다음 우선순위를 따른다 (가능하면 상위 방식을 우선).
@@ -117,6 +145,16 @@ Adapter가 예약 정보를 획득하는 방식은 다음 우선순위를 따른
 ### 3.5 Source 상태와 카탈로그
 - 지원 Source는 무작위 자동 탐색이 아니라 `SOURCE_CATALOG.md`에 명시적으로 등록된 것만 사용한다.
 - 신규 Source를 추가하는 절차는 `SOURCE_ONBOARDING.md`를 따른다.
+
+### 3.6 FakeCafeAdapter (테스트 전용)
+`app/adapters/fake.py`의 `FakeCafeAdapter`는 네트워크에 접근하지 않는 in-memory 테스트 double이다.
+6개 상태를 회차별로 임의 지정하고, 예외 발생/불건전 상태를 스크립팅할 수 있으며, 여러 프로그램 · 여러 날짜 ·
+여러 회차를 갖는 fixture를 제공한다. **실제 `Cafe` row에 등록해서는 안 된다.**
+
+### 3.7 Adapter Contract Test
+`backend/tests/adapters/test_adapter_contract.py`는 특정 구현이 아니라 `CafeAdapter` 계약만을 대상으로
+작성되어 있다. 신규 Adapter는 `tests/adapters/conftest.py`의 `ADAPTER_FACTORIES`에 추가하는 것만으로 동일한
+계약 검증을 그대로 적용받는다.
 
 ---
 

@@ -12,6 +12,33 @@
 
 ---
 
+## [Stage 3] - 2026-08-21
+
+### Added
+- `CafeAdapter`(= `ProviderAdapter`) 인터페이스: `list_programs`, `list_sessions`,
+  `get_availability`, `verify_bookable`, `get_booking_url`, `health_check` (전부 async).
+- Adapter 전용 DTO(`ProgramInfo`, `SessionInfo`, `AvailabilityResult`, `HealthCheckResult`) —
+  frozen dataclass이며 ORM/DB session에 의존하지 않음.
+- `SourceError` 계층(`SourceUnavailableError`, `SourceParseError`, `SourceRateLimitedError`).
+- Isolation 계층(`app/adapters/isolation.py`): 어떤 예외도 `ERROR`로 변환하여 **`SOLD_OUT`으로는 절대
+  변환하지 않으며**, `gather_availability`/`gather_health`로 Source 간 장애 전파를 차단.
+- `resolve_availability`: `AVAILABLE`일 때만 `verify_bookable`을 호출하는 재검증 규칙 구현.
+  검증이 부정되면 `UNKNOWN`, 검증 자체가 실패하면 `ERROR`로 판정.
+- 명시적 `AdapterRegistry` — 자동 탐색 없이 등록된 Source만 사용.
+- `FakeCafeAdapter` 및 fixture 빌더: 6개 상태 스크립팅, 예외 주입, 여러 프로그램/날짜/회차 지원.
+- Adapter Contract Test 34건(구현 비의존), Fake source 21건, Failure isolation 8건, Registry 6건.
+
+### Changed
+- `ARCHITECTURE.md` §3을 구현된 Adapter 계층에 맞게 갱신 (§3.2.1 Isolation, §3.2.2 Registry,
+  §3.6 Fake, §3.7 Contract Test 추가).
+
+### Notes
+- 이번 Stage에서 실제 방탈출 예약 사이트에는 접근하지 않았다. Adapter 계층에 HTTP client와
+  Playwright 사용처가 전혀 없으며, URL은 `example.com` placeholder만 사용한다.
+- 전역 registry는 비어 있다 — `SOURCE_CATALOG.md`에 `ACTIVE` Source가 아직 없기 때문.
+
+---
+
 ## [Stage 2] - 2026-08-21
 
 ### Added
