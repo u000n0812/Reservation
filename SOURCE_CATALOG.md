@@ -71,11 +71,15 @@
 
 ## 4. Source 목록
 
-> **현재 등록된 Source: 없음.**
+> **조사 상태: 미수행 (BLOCKED).**
 >
-> Stage 4(Source Research)는 조사 대상 카페가 지정되지 않았고, 본 세션에서 외부 사이트 접근이 조직 egress
-> 정책으로 차단되어 **아직 수행되지 않았다**. 검증되지 않은 카페명·URL·endpoint를 추정해서 기록하지 않는다.
-> 조사가 수행되면 아래 템플릿을 복사하여 강남/홍대 각 Source 블록을 채운다.
+> 필수 Source 3개의 URL은 확정되어 §4.2에 `RESEARCH` 상태로 등록했다. 다만 Stage 4의 실제 조사
+> (Network/API 확인)는 **수행하지 못했다** — 개발 세션의 조직 egress 정책이 해당 호스트 3개를 모두 차단한다
+> (`403 CONNECT`, 브라우저에서는 `ERR_TUNNEL_CONNECTION_FAILED`). 정책 우회는 프로젝트 규칙
+> (rate limit·인증 우회 금지)에 위배되므로 시도하지 않았다.
+>
+> 따라서 §4.2의 `TBD` 항목은 **추정해서 채우지 않는다.** 조사가 가능해지면 `SOURCE_ONBOARDING.md`
+> §3.1~3.2 절차로 값을 확인한 뒤 채운다.
 
 ### 4.1 기록 템플릿
 
@@ -108,13 +112,103 @@
 비고:
 ```
 
-### 4.2 강남 (Gangnam)
+### 4.2 조사 대기 Source (`RESEARCH`)
 
-_(등록된 Source 없음 — 조사 미수행)_
+아래 3개는 **반드시 지원해야 하는 필수 Source**로 지정되었다. 현재는 URL만 확정되었고 나머지는 미검증이다.
+`SOURCE_ONBOARDING.md` Step 1(후보 등록)까지 완료된 상태이며, Step 2(조사)는 아직 수행되지 않았다.
 
-### 4.3 홍대 (Hongdae)
+> 프로젝트 요구사항상 이 3개 외에도 다양한 방탈출 카페를 지원해야 한다. 추가 Source는 동일하게
+> `SOURCE_ONBOARDING.md` 절차를 거쳐 이 문서에 등록한다.
 
-_(등록된 Source 없음 — 조사 미수행)_
+#### S-01 지구별 (Area 미확인)
+
+| 필드 | 값 |
+|---|---|
+| Cafe | 지구별 (도메인 `지구별.com`의 punycode `xn--2e0b040a4xj` 디코딩 결과. 공식 상호는 **미확인**) |
+| Area | **TBD** — 강남/홍대 여부 미확인 |
+| Reservation URL | `https://www.xn--2e0b040a4xj.com/` |
+| Reservation Provider | TBD |
+| Endpoint | TBD |
+| HTTP method | TBD |
+| Required parameters | TBD |
+| Program ID format | TBD |
+| Session ID format | TBD |
+| Date format | TBD |
+| Availability field | TBD |
+| Booking enabled field | TBD |
+| Remaining capacity | TBD |
+| Authentication requirement | TBD |
+| Recommended polling minimum | TBD |
+| Booking URL format | TBD |
+| Verification level | TBD |
+| Implementation status | `RESEARCH` |
+| Robots/ToS check | **미수행** |
+| Researched at | — |
+
+비고: 제공된 URL은 사이트 루트다. 실제 예약 페이지 경로는 조사 시 확인 필요.
+
+#### S-02 doomescape (Area 미확인)
+
+| 필드 | 값 |
+|---|---|
+| Cafe | TBD (도메인 `doomescape.com`. 공식 상호 **미확인**) |
+| Area | **TBD** — 강남/홍대 여부 미확인 |
+| Reservation URL | `https://doomescape.com/layout/res/home.php?go=main` |
+| Reservation Provider | TBD |
+| Endpoint | TBD |
+| HTTP method | TBD |
+| Required parameters | TBD |
+| Program ID format | TBD |
+| Session ID format | TBD |
+| Date format | TBD |
+| Availability field | TBD |
+| Booking enabled field | TBD |
+| Remaining capacity | TBD |
+| Authentication requirement | TBD |
+| Recommended polling minimum | TBD |
+| Booking URL format | TBD |
+| Verification level | TBD |
+| Implementation status | `RESEARCH` |
+| Robots/ToS check | **미수행** |
+| Researched at | — |
+
+비고: URL 문자열상 PHP 기반이며 `go=` 쿼리 파라미터로 화면을 라우팅하는 구조로 **보인다**. 이는 URL 형태에서
+얻은 가설일 뿐 검증된 사실이 아니므로, 조사 시 실제 요청을 확인해야 한다.
+
+#### S-03 roomlescape (Area 미확인)
+
+| 필드 | 값 |
+|---|---|
+| Cafe | TBD (도메인 `roomlescape.com`. 공식 상호 **미확인**) |
+| Area | **TBD** — 강남/홍대 여부 미확인 |
+| Reservation URL | `https://www.roomlescape.com/` |
+| Reservation Provider | TBD |
+| Endpoint | TBD |
+| HTTP method | TBD |
+| Required parameters | TBD |
+| Program ID format | TBD |
+| Session ID format | TBD |
+| Date format | TBD |
+| Availability field | TBD |
+| Booking enabled field | TBD |
+| Remaining capacity | TBD |
+| Authentication requirement | TBD |
+| Recommended polling minimum | TBD |
+| Booking URL format | TBD |
+| Verification level | TBD |
+| Implementation status | `RESEARCH` |
+| Robots/ToS check | **미수행** |
+| Researched at | — |
+
+비고: 제공된 URL은 사이트 루트다. 실제 예약 페이지 경로는 조사 시 확인 필요.
+
+### 4.3 강남 (Gangnam) — 조사 완료 Source
+
+_(없음 — 조사 미수행)_
+
+### 4.4 홍대 (Hongdae) — 조사 완료 Source
+
+_(없음 — 조사 미수행)_
 
 ---
 

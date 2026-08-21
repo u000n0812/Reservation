@@ -37,14 +37,21 @@
 
 ---
 
-## [Stage 4] - 2026-08-21 — 보류 (HELD)
+## [Stage 4] - 2026-08-21 — 보류 (BLOCKED)
+
+### Added
+- 필수 Source 3개를 `SOURCE_CATALOG.md` §4.2에 `RESEARCH` 상태로 등록 (URL만 확정, 나머지 `TBD`):
+  - S-01 지구별 — `https://www.xn--2e0b040a4xj.com/`
+  - S-02 doomescape — `https://doomescape.com/layout/res/home.php?go=main`
+  - S-03 roomlescape — `https://www.roomlescape.com/`
+- 이 3개 외에도 다양한 카페를 지원해야 한다는 요구사항을 카탈로그에 명시.
 
 ### Notes
-- Source Research 미수행. 두 가지 사유:
-  1. 지시에 조사 대상이 placeholder(`<카페 이름>`, `<예약 페이지 URL>`)로 남아 특정되지 않음.
-  2. 본 세션의 조직 egress 정책이 모든 외부 호스트 접근을 차단(CONNECT 403). 우회는 프로젝트 규칙
-     (rate limit/인증 우회 금지)과 프록시 지침(정책 거부는 재시도·우회 금지) 모두에 위배되므로 시도하지 않음.
-- 검증되지 않은 카페명·URL·endpoint를 추정해 기록하지 않았다.
+- Source Research(Network/API 확인)는 **미수행**. 개발 세션의 조직 egress 정책이 세 호스트를 모두 차단한다
+  (`403 CONNECT`, 브라우저에서는 `ERR_TUNNEL_CONNECTION_FAILED`). curl과 Chromium 양쪽에서 확인했다.
+  우회는 프로젝트 규칙(rate limit·인증 우회 금지)과 프록시 지침(정책 거부는 재시도·우회 금지) 모두에
+  위배되므로 시도하지 않았다.
+- 카페 공식 상호, Area(강남/홍대), Provider, endpoint 등 검증되지 않은 값은 추정해 기록하지 않았다.
 
 ### Changed
 - `SOURCE_CATALOG.md`: 조사 결과를 담을 스키마를 확장 (Endpoint, HTTP method, Required parameters,
