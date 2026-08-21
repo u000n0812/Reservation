@@ -195,6 +195,27 @@ Adapter는 사이트별 원본 응답(HTTP status, JSON 필드, HTML 텍스트 �
 - Episode가 닫힌 이후 다시 `AVAILABLE`이 관측되면 새로운 Episode가 열리고, 새로운 취소표 이벤트로 처리된다.
 - 이 상태 머신은 회차(Session) 단위로 독립적으로 관리된다.
 
+### 4.2.1 구현 (Stage 5)
+구현 위치: `backend/app/monitoring/episode.py`. `record_observation(db, session_id, result)`가 관측 1건을
+적용하고 `EpisodeTransition`(무엇이 일어났는지)을 반환한다.
+
+`AvailabilityState`는 두 개의 상태를 구분해 보관한다.
+- `status` — 마지막 **확정** 상태(AVAILABLE/SOLD_OUT/NOT_OPEN/CLOSED). Episode 판정은 이 값만 읽는다.
+  `ERROR`/`UNKNOWN`은 이 값을 덮어쓰지 않으므로 `SOLD_OUT → ERROR → AVAILABLE`도 취소표로 인식된다.
+- `last_observed_status` — ERROR 포함 원본 최근 관측값. 표시·진단 전용이며 판정에 사용하지 않는다.
+
+`EpisodeTransition`이 제공하는 판정:
+| 속성 | 의미 |
+|---|---|
+| `is_cancellation` | 직전 확정 상태가 `SOLD_OUT`인데 Episode가 열림 = 취소표 |
+| `is_initial_available` | 확정 상태가 없던 최초 관측이 곧바로 `AVAILABLE` |
+| `is_newly_available` | 사유 불문 Episode가 새로 열림 (`NOT_OPEN → AVAILABLE` 포함) |
+| `episode_continued` | 기존 Episode 유지 (재시작 후 재개, ERROR 중 유지 포함) |
+| `inconclusive` | `ERROR`/`UNKNOWN` — 판정 보류 |
+
+**누구에게 몇 번 알릴지는 이 모듈이 결정하지 않는다.** Episode에 무슨 일이 있었는지만 보고하며,
+Watch별 설정(`alert_on_initial_available`, `repeat_while_available`)의 적용은 알림 계층의 책임이다.
+
 ### 4.3 재시작 내구성
 - Episode의 현재 상태(OPEN/CLOSED, 마지막 관측 상태, 마지막 알림 발송 시각)는 DB에 영속화한다.
 - 서비스 재시작 시 DB에 저장된 Episode 상태를 그대로 복원하며, 재시작 이후 첫 polling 결과가 재시작 이전과

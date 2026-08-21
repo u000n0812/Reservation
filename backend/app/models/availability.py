@@ -16,7 +16,18 @@ from app.models.enums import AvailabilityStatus
 
 
 class AvailabilityState(Base, TimestampMixin):
-    """The latest observed availability of a session — one row per session."""
+    """The latest availability of a session — one row per session.
+
+    Two statuses are kept, and the difference matters:
+
+    ``status`` is the last *conclusive* observation — one of AVAILABLE, SOLD_OUT,
+    NOT_OPEN or CLOSED. A transient ERROR or UNKNOWN leaves it alone, which is what
+    lets ``SOLD_OUT -> ERROR -> AVAILABLE`` still be recognised as a cancellation
+    rather than losing the SOLD_OUT that gives it meaning.
+
+    ``last_observed_status`` is the raw most recent observation, ERROR and UNKNOWN
+    included. It is for display and diagnostics only; no episode decision reads it.
+    """
 
     __tablename__ = "availability_state"
 
@@ -26,6 +37,9 @@ class AvailabilityState(Base, TimestampMixin):
     )
     status: Mapped[AvailabilityStatus] = mapped_column(
         enum_column(AvailabilityStatus), nullable=False
+    )
+    last_observed_status: Mapped[AvailabilityStatus | None] = mapped_column(
+        enum_column(AvailabilityStatus), nullable=True
     )
     observed_at: Mapped[datetime] = mapped_column(TZDateTime, nullable=False)
 

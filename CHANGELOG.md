@@ -12,6 +12,49 @@
 
 ---
 
+## [Stage 5] - 2026-08-21
+
+### Added
+- Availability Episode 상태 머신(`app/monitoring/episode.py`) — 취소표 감지 핵심 로직.
+  사이트 지식 없이 정규화된 6개 상태만 소비한다.
+  - `SOLD_OUT → AVAILABLE`을 취소표 이벤트로 판정 (`is_cancellation`).
+  - `ERROR`/`UNKNOWN`은 Episode를 열지도 닫지도 않으며, **마지막 확정 상태를 덮어쓰지 않는다** —
+    따라서 `SOLD_OUT → ERROR → AVAILABLE`도 취소표로 인식된다.
+  - `SOLD_OUT`/`NOT_OPEN`/`CLOSED`만 Episode를 종료한다.
+  - 종료 후 재등장은 새 Episode이자 새 이벤트.
+  - DB에 열린 Episode가 있으면 재개(resume)하므로 재시작이 취소표로 오인되지 않는다.
+- `AvailabilityState.last_observed_status` 컬럼 추가 (migration `0002_last_observed_status`).
+  `status`는 **마지막 확정 상태**(Episode 판정용), `last_observed_status`는 ERROR 포함 원본 관측값(표시용).
+- 테스트 37건: 상태 머신 28건, 재시작 안전성 5건, Adapter 연동 end-to-end 4건.
+
+### Fixed
+- 첫 관측 시 방금 생성한 state 행에서 `previous_status`를 읽어 슬롯이 자기 자신의 이전 상태가 되던 결함.
+  최초 `AVAILABLE`이 취소표로 잘못 분류될 수 있었다.
+
+### Notes
+- Scheduler와 알림 전송 계층은 이번 Stage 범위가 아니다. 상태 머신은 무엇이 일어났는지만 보고하며,
+  누구에게 몇 번 알릴지는 알림 계층이 Watch 설정을 적용해 결정한다.
+
+---
+
+## [Stage 4] - 2026-08-21 — 보류 (HELD)
+
+### Notes
+- Source Research 미수행. 두 가지 사유:
+  1. 지시에 조사 대상이 placeholder(`<카페 이름>`, `<예약 페이지 URL>`)로 남아 특정되지 않음.
+  2. 본 세션의 조직 egress 정책이 모든 외부 호스트 접근을 차단(CONNECT 403). 우회는 프로젝트 규칙
+     (rate limit/인증 우회 금지)과 프록시 지침(정책 거부는 재시도·우회 금지) 모두에 위배되므로 시도하지 않음.
+- 검증되지 않은 카페명·URL·endpoint를 추정해 기록하지 않았다.
+
+### Changed
+- `SOURCE_CATALOG.md`: 조사 결과를 담을 스키마를 확장 (Endpoint, HTTP method, Required parameters,
+  Program/Session ID format, Date format, Availability field, Booking enabled field, Remaining capacity,
+  Booking URL format, Robots/ToS check 등) 및 `Verification level`(FULL/LISTING_ONLY/NONE) 정의 추가.
+  민감정보(Cookie/Token/Password) 기록 금지를 문서 상단에 명시.
+- `SOURCE_ONBOARDING.md` §3.1~3.2: 조사 방법(정상 사용자 동작만 재현)과 캡처할 값 체크리스트 추가.
+
+---
+
 ## [Stage 3] - 2026-08-21
 
 ### Added
