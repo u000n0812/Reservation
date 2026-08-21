@@ -1,0 +1,29 @@
+.app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.app h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0 0 1rem;
+}
+
+.backend-status {
+  font-size: 1rem;
+  margin: 0;
+}
+
+.backend-status__value {
+  font-weight: 600;
+}
+
+.backend-status[data-status='connected'] .backend-status__value {
+  color: #2563eb;
+}
+
+.backend-status[data-status='disconnected'] .backend-status__value {
+  color: #1a1a1a;
+  text-decoration: underline;
+}
