@@ -15,4 +15,17 @@
 
 ## 프로젝트
 
-강남·홍대 방탈출 카페의 예약 취소를 감지해 알림하는 앱.
+강남·홍대 방탈출 카페의 예약 취소를 감지해 **텔레그램**으로 알림하는 앱.
+
+## 문서 맵
+
+| 문서 | 내용 |
+|------|------|
+| [`COMMON_RULES.md`](./COMMON_RULES.md) | 공통 규칙 · Stage/Gate 원칙 · 8개 항목 보고 형식 |
+| [`docs/TECH_STACK.md`](./docs/TECH_STACK.md) | 기술 스택 · 아키텍처 · 대상 사이트 · 취소 감지 규칙 |
+| [`docs/STAGES.md`](./docs/STAGES.md) | Stage 1~8 전체 로드맵과 각 Gate |
+| [`docs/STAGE_01.md`](./docs/STAGE_01.md) | 현재 Stage 상세 명세 |
+
+## 현재 위치
+
+**Stage 1 — 미착수.** 사용자의 구현 지시 전까지 코드를 작성하지 않는다.
