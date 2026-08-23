@@ -1,0 +1,34 @@
+# 방탈출 카페 레지스트리
+#
+# 카페를 늘릴 때는 이 파일에 항목만 추가한다.
+# adapter_id 는 코드로 등록된 어댑터의 site_id 와 일치해야 한다.
+
+settings:
+  # 조회 날짜 범위: 오늘 ~ +30일 (오늘 포함 31일)
+  lookahead_days: 30
+  # 폴링 주기(초)
+  poll_interval_seconds: 30
+  request_timeout_seconds: 15
+  user_agent: "escape-alert/0.1 (reservation cancellation notifier)"
+
+cafes:
+  - id: jigubyeol
+    name: 지구별방탈출
+    region: gangnam
+    base_url: "https://www.xn--2e0b040a4xj.com/"
+    adapter_id: jigubyeol
+    enabled: true
+
+  - id: doomescape
+    name: 둠이스케이프
+    region: gangnam
+    base_url: "https://doomescape.com/"
+    adapter_id: doomescape
+    enabled: true
+
+  - id: roomlescape
+    name: 룸엘이스케이프
+    region: hongdae
+    base_url: "https://www.roomlescape.com/"
+    adapter_id: roomlescape
+    enabled: true

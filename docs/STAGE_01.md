@@ -2,7 +2,7 @@
 
 관련 문서: [`../COMMON_RULES.md`](../COMMON_RULES.md) · [`TECH_STACK.md`](./TECH_STACK.md) · [`STAGES.md`](./STAGES.md)
 
-**상태: 미착수 (사용자의 구현 지시 대기)**
+**상태: 구현 완료 — 단, Gate FAIL (세 사이트 접근 차단)**
 
 ---
 
@@ -46,14 +46,16 @@ class SiteAdapter(Protocol):
     site_id: str
     region: Region
 
-    def target_requests(self, target_date: date) -> list[RequestSpec]:
+    def target_requests(self, cafe: Cafe, target_date: date) -> Sequence[RequestSpec]:
         """이 날짜의 예약 현황을 얻기 위해 필요한 요청 목록 (네트워크 X)"""
 
-    def parse(self, responses: Sequence[RawResponse], target_date: date) -> ParseResult:
+    def parse(self, cafe: Cafe, responses: Sequence[RawResponse], target_date: date) -> ParseResult:
         """순수 함수. 원문 → 정규화된 Slot 목록"""
 ```
 
 - **수집(I/O)과 파싱(순수 함수)을 분리**한다. Stage 1은 `parse`만 구현·검증한다.
+- `cafe` 를 인자로 받으므로 **같은 예약 솔루션을 쓰는 여러 카페가 어댑터 하나를 공유**할 수 있다
+  (설계 시 대비 변경점).
 - `AdapterRegistry`: `site_id` → 어댑터 조회, 중복 등록 방지
 
 **(4) 사이트 실측 조사 + fixture 수집**
@@ -134,3 +136,49 @@ class SiteAdapter(Protocol):
 4. 폴링 주기 기본값 — 제안: **60초** (사이트당 최소 간격)
 
 미응답 시 3·4는 제안값으로 진행하고, 1은 허용 전까지 fixture 수집을 보류한다.
+
+
+---
+
+## 7. 실행 기록 (2026-08-23)
+
+### 완료한 것
+
+| 항목 | 파일 | 상태 |
+|------|------|------|
+| 프로젝트 골격 · 툴링 | `pyproject.toml`, `.gitignore` | 완료 |
+| 도메인 모델 | `src/escape_alert/domain/models.py` | 완료 |
+| 라벨/날짜/시각 파싱 primitive | `src/escape_alert/domain/labels.py` | 완료 |
+| 어댑터 인터페이스 | `src/escape_alert/adapters/base.py` | 완료 |
+| 어댑터 레지스트리 | `src/escape_alert/adapters/registry.py` | 완료 |
+| 인코딩(EUC-KR/CP949) 처리 | `src/escape_alert/adapters/encoding.py` | 완료 |
+| 카페 레지스트리 | `config/cafes.yaml`, `src/escape_alert/config/loader.py` | 완료 |
+| fixture 캡처 스크립트 | `scripts/capture_fixture.py` | 완료 (실행은 차단) |
+| 어댑터 계약 스위트 | `tests/adapters/contract.py` | 완료 |
+| 참조 어댑터(테스트 더블) | `tests/adapters/fake_site.py` | 완료 |
+
+### 미완료 (차단)
+
+| 항목 | 사유 |
+|------|------|
+| 세 사이트 실측 조사 | egress 정책이 세 호스트 CONNECT 를 403 거부 |
+| 세 사이트 fixture | 위와 동일 |
+| `jigubyeol` / `doomescape` / `roomlescape` 파서 | 원문 없이는 작성·검증 불가 |
+
+`tests/adapters/test_required_sites.py` 가 이 공백을 `xfail(strict=True)` 로 표시한다.
+어댑터가 등록되는 순간 strict xfail 이 XPASS 로 실패하므로, 표시를 지우는 것을 잊을 수 없다.
+
+### Gate 판정
+
+| 조건 | 결과 |
+|------|------|
+| 3개 사이트 fixture 파싱 | **미달** (fixture 없음) |
+| `AVAILABLE`/`SOLD_OUT` 동시 식별 | 참조 어댑터에서만 확인 |
+| 계약 테스트 통과 | 참조 어댑터 통과, 실제 3개 어댑터 부재 |
+| 엣지 케이스 예외 미발생 | 통과 |
+| `pytest` 전체 통과 | 통과 (126 passed, 3 xfailed) |
+| `ruff check` | 통과 |
+| `mypy` | 통과 |
+| 커버리지 80% 이상 | 통과 (100%) |
+
+**GATE RESULT: FAIL** — 필수 3개 사이트 파서가 없다. 원인은 코드 결함이 아니라 외부 접근 차단이다.

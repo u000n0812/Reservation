@@ -28,4 +28,6 @@
 
 ## 현재 위치
 
-**Stage 1 — 미착수.** 사용자의 구현 지시 전까지 코드를 작성하지 않는다.
+**Stage 1 — Gate FAIL.** 세 대상 사이트가 egress 정책으로 차단되어 실제 파서 미작성.
+차단이 해소되기 전까지 Stage 2 로 넘어가지 않는다.
+상세: [`docs/STAGE_01.md`](./docs/STAGE_01.md), [`docs/site-survey/README.md`](./docs/site-survey/README.md)

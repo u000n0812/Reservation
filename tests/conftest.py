@@ -1,0 +1,44 @@
+"""테스트 공통 fixture 로더.
+
+Stage 1 테스트는 네트워크에 접속하지 않는다. 저장된 원문 바이트만 사용한다.
+"""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+
+from escape_alert.adapters.encoding import decode_html
+from escape_alert.domain.models import RawResponse
+
+FIXTURE_ROOT = Path(__file__).parent / "fixtures"
+
+
+def fixture_bytes(site: str, name: str) -> bytes:
+    path = FIXTURE_ROOT / site / f"{name}.html"
+    if not path.exists():
+        pytest.skip(f"fixture not captured yet: {path.relative_to(FIXTURE_ROOT.parent)}")
+    return path.read_bytes()
+
+
+def fixture_response(
+    site: str,
+    name: str,
+    *,
+    url: str = "https://example.test/reserve",
+    status_code: int = 200,
+    declared: str | None = None,
+) -> RawResponse:
+    """fixture 원문을 수집기가 만들어 줄 형태(RawResponse)로 감싼다."""
+    raw = fixture_bytes(site, name)
+    text, encoding = decode_html(raw, declared)
+    return RawResponse(
+        url=url,
+        status_code=status_code,
+        text=text,
+        encoding=encoding,
+        fetched_at=datetime(2026, 8, 23, 9, 0, tzinfo=UTC),
+        label=name,
+    )
