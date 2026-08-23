@@ -37,18 +37,6 @@ class _Frozen(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
-class ThemeRef(_Frozen):
-    """설정 파일에 적어 두는 테마 참조.
-
-    어떤 사이트는 테마를 **요청 파라미터로 지정**해야 해서(응답에 테마명이 없다),
-    테마 목록을 설정에서 알고 있어야 한다.
-    """
-
-    id: str = Field(min_length=1)
-    name: str = Field(min_length=1)
-    branch: str = ""
-
-
 class Cafe(_Frozen):
     """방탈출 카페 한 곳.
 
@@ -64,7 +52,6 @@ class Cafe(_Frozen):
     adapter_id: str = Field(min_length=1)
     enabled: bool = True
     options: tuple[tuple[str, tuple[str, ...]], ...] = ()
-    themes: tuple[ThemeRef, ...] = ()
 
     @field_validator("options", mode="before")
     @classmethod
@@ -76,11 +63,6 @@ class Cafe(_Frozen):
             values = value if isinstance(value, (list, tuple)) else [value]
             out.append((str(key), tuple(str(item) for item in values)))
         return tuple(out)
-
-    @field_validator("themes", mode="before")
-    @classmethod
-    def _themes_to_tuple(cls, v: object) -> object:
-        return tuple(v) if isinstance(v, list) else v
 
     def option(self, name: str, default: str = "") -> str:
         """단일 값 옵션. 없으면 default."""
@@ -95,9 +77,6 @@ class Cafe(_Frozen):
             if key == name:
                 return values
         return default
-
-    def themes_for_branch(self, branch: str) -> tuple[ThemeRef, ...]:
-        return tuple(t for t in self.themes if not t.branch or t.branch == branch)
 
 
 class Theme(_Frozen):

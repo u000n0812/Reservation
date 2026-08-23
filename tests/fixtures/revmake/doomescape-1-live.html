@@ -1,0 +1,568 @@
+<!DOCTYPE HTML>
+<html lang="ko">
+	<head>
+		<title>둠이스케이프</title>
+		<meta charset="utf-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0">
+		<meta name="format-detection" content="telephone=no">
+
+		<meta property="og:type" content="website"/>
+		<meta property="og:title" content=""/>
+		<meta property="og:description" content=""/>
+		<meta property="og:image" content=""/>
+		<meta property="og:url" content=""/>
+				<meta name="publisher" content="(주)신비웹,신비웹,sinbiweb,sinbiweb.com,www.sinbiweb.com,webmaster@sinbiweb.com"/>
+
+		<link rel="stylesheet" type="text/css"  href="../css/reset.min.css" />
+		<link rel="stylesheet" type="text/css" href="../css/style.css" />
+		<link rel="stylesheet" type="text/css" href="../css/slick.css" />
+		<link rel="stylesheet" type="text/css" href="../css/slick-theme.css" />
+		<link rel="stylesheet" type="text/css" href="../css/swiper.css">
+
+		<script type="text/javascript" src="../js/jquery-1.10.2.min.js"></script>
+		<script type="text/javascript" src="../js/jquery.easing.1.3.js"></script>
+		<script type="text/javascript" src="../js/slick.min.js"></script>
+		<script type="text/javascript" src="../js/swiper.js"></script>
+		<script type="text/javascript" src="../js/ui.js"></script>
+
+		<script type="text/javascript" id="www-widgetapi-script" src="https://s.ytimg.com/yts/jsbin/www-widgetapi-vflfUQ-oz/www-widgetapi.js"></script>
+
+		<link rel="stylesheet" type="text/css" href="../css/board_reaction.css">
+		<script type="text/javascript" src="../../core/res/common.js"></script>
+		<script type="text/javascript" src="../../core/js/board.js"></script>
+		<script type="text/javascript" src="../../cheditor/cheditor.js"></script>
+	</head>
+
+
+	<!-- 달력 -->
+    <div id=popCal  style='position:absolute; left:-400px; top:0px; width:0; height=0; z-index:1; VISIBILITY:hidden;'>
+    <iframe name='pop_frame_cal' src='' frameborder='0' scrolling='no' width='300' height='320'></iframe>
+    </div>
+
+	<!-- submit 사용시 -->
+	<div style='position:absolute'>
+	<iframe src='' name='ifr_ok'  width=0 height=0 frameborder=0 scrolling=no></iframe>
+	</div>
+
+	<body>
+		<div id="wrap">
+			<dl id="skip">
+				<dt class="hide">메뉴 바로가기</dt>
+				<dd><a href="#self">주메뉴 바로가기</a></dd>
+				<dd><a href="#self">컨텐츠 바로가기</a></dd>
+			</dl>
+
+			<header>
+				<div id="header">
+					<div class="in_Layer">
+						<h1 class="logo"><a href="home.php?go=main"><img src="../images/common/logo.png" /></a></h1>
+						<div class="gnb_area">
+							<ul>
+								<li class="on"><a href="home.php?go=main">
+									<span class="eng">DOOM</span>
+									<span class="kor">홈</span>
+								</a></li>
+								<li><a href="home.php?go=theme.list">
+									<span class="eng">THEME</span>
+									<span class="kor">테마설명</span>
+								</a></li>
+								<li><a href="home.php?go=rev.make">
+									<span class="eng">RESERVATION</span>
+									<span class="kor">예약하기</span>
+								</a></li>
+								<li><a href="home.php?go=rev.login">
+									<span class="eng">RESERVATION CONFIRM</span>
+									<span class="kor">예약확인/취소</span>
+								</a></li>
+								<li><a href="home.php?go=pds.list&pds_type=2">
+									<span class="eng">Q&A</span>
+									<span class="kor">질문과답변</span>
+								</a></li>
+								<li><a href="home.php?go=location">
+									<span class="eng">LOCATION</span>
+									<span class="kor">오시는길</span>
+								</a></li>
+							</ul>
+						</div><!-- gnb_area -->
+						<div class="all_menu_btn">
+							<button>
+								<span class="line1"></span>
+								<span class="line2"></span>
+								<span class="line3"></span>
+							</button>
+						</div><!-- all_menu_btn -->
+					</div><!-- in_Layer -->
+				</div><!-- End of #header -->
+			</header><!-- End of header -->
+
+
+			<div id="contents">
+				<div class="sub_contents">
+					<div class="sub_tit">
+						<h2 class="en">RESERVATION</h2>
+						<div class="key"><img src="../images/ico/key.png" /></div>
+						<p class="ko">예약하기</p>
+					</div><!-- sub_tit -->
+
+					<div class="sub_cont">
+						<div class="in_Layer">
+
+
+<script>
+function fun_rev_change() {
+    f = eval('document.register'); 
+	f.submit();
+}
+</script>
+
+<div class="resv_wrap">
+	<div class="prcs">
+		<ul>
+			<li class="on">01.날짜/룸 선택</li>
+			<li>02.예약정보 입력</li>
+			<li>03.결제하기</li>
+			<li>04.예약완료</li>
+		</ul>
+	</div><!-- prcs -->
+
+	<div class="resv">
+		<div class="form_box">
+			<form name=register method=get action=home.php>	
+				<div class="selc">
+					<dl>
+						<dt>예약날짜</dt>
+						<dd>
+							<input type="text" name=rev_days id=rev_days value='2026-08-24' size=20 maxlength=10 readonly class="day" onclick=fun_calendar('register.rev_days','B','img_001');  onChange=fun_rev_change()>
+							<img src='../images/board/blank.gif' style='width:0px; height:0px;' name=img_001>
+						</dd>
+					</dl>
+					<dl>
+						<dt>지점선택</dt>
+						<dd>
+							<select name=s_zizum onChange=fun_rev_change() class="str">
+				<option value='1' selected >1호점</option><option value='2'  >2호점</option><option value='3'  >DTH점(부평)</option><option value='4'  >FEAR점(수원)</option>							</select>
+						</dd>
+					</dl>
+				</div>
+				<input type=hidden name=go value='rev.make'>
+			</form>
+		</div><!-- form_box -->
+
+
+
+				<div class="tm_box">
+					<div class="box">
+						<div class="img_box">
+							<div class="img_wrap"><img src="/file/theme/29_3290704845.png" ></div>
+						</div>
+
+						<div class="info_box">
+							<div class="tit">
+								<p class="name">나폴리탄</p>
+								<p class="num">1호점</p>
+							</div>
+
+							<div class="info">
+								<div class="list hard">
+									<p>난이도 :</p>
+									<div class="star">
+										<img src="/layout/images/ico/fill_star.png" /> <img src="/layout/images/ico/fill_star.png" /> <img src="/layout/images/ico/fill_star.png" /> <img src="/layout/images/ico/fill_star.png" /> <img src="/layout/images/ico/star.png" />  
+									</div>
+								</div>
+								<div class="list">
+									<p>장르 : </p>
+								</div>
+								<div class="list">
+									<p>플레이시간 : 70</p>
+								</div>
+								<div class="list">
+									<p>인원 : 2~5명</p>
+								</div>
+							</div>
+										<div class="time">
+								<ul>
+										<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=1817">
+								<div class="wrap">
+									<span class="num">11:00 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li><a>
+								<div class="wrap">
+									<span class="num">12:30 </span>
+									<span class="txt">예약마감</span>
+								</div>
+							</a></li>
+										<li><a>
+								<div class="wrap">
+									<span class="num">14:00 </span>
+									<span class="txt">예약마감</span>
+								</div>
+							</a></li>
+										<li><a>
+								<div class="wrap">
+									<span class="num">15:30 </span>
+									<span class="txt">예약마감</span>
+								</div>
+							</a></li>
+										<li><a>
+								<div class="wrap">
+									<span class="num">17:00 </span>
+									<span class="txt">예약마감</span>
+								</div>
+							</a></li>
+										<li><a>
+								<div class="wrap">
+									<span class="num">18:30 </span>
+									<span class="txt">예약마감</span>
+								</div>
+							</a></li>
+										<li><a>
+								<div class="wrap">
+									<span class="num">20:00 </span>
+									<span class="txt">예약마감</span>
+								</div>
+							</a></li>
+										<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=1887">
+								<div class="wrap">
+									<span class="num">21:30 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li><a>
+								<div class="wrap">
+									<span class="num">23:00 </span>
+									<span class="txt">예약마감</span>
+								</div>
+							</a></li>
+											</ul>
+							</div><!--time-->
+			
+						</div><!--info_box-->
+					</div> <!--box-->
+				</div> <!--tm_box-->
+				<div class="tm_box">
+					<div class="box">
+						<div class="img_box">
+							<div class="img_wrap"><img src="/file/theme/8_9783995423.gif" ></div>
+						</div>
+
+						<div class="info_box">
+							<div class="tit">
+								<p class="name">Rendering</p>
+								<p class="num">1호점</p>
+							</div>
+
+							<div class="info">
+								<div class="list hard">
+									<p>난이도 :</p>
+									<div class="star">
+										<img src="/layout/images/ico/fill_star.png" /> <img src="/layout/images/ico/fill_star.png" /> <img src="/layout/images/ico/fill_star.png" /> <img src="/layout/images/ico/fill_star.png" /> <img src="/layout/images/ico/fill_star.png" />  
+									</div>
+								</div>
+								<div class="list">
+									<p>장르 : </p>
+								</div>
+								<div class="list">
+									<p>플레이시간 : 65</p>
+								</div>
+								<div class="list">
+									<p>인원 : 2~4명</p>
+								</div>
+							</div>
+										<div class="time">
+								<ul>
+										<li><a>
+								<div class="wrap">
+									<span class="num">11:20 <img src='../images/board/sale.png'></span>
+									<span class="txt">예약마감</span>
+								</div>
+							</a></li>
+										<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=320">
+								<div class="wrap">
+									<span class="num">12:50 <img src='../images/board/sale.png'></span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=325">
+								<div class="wrap">
+									<span class="num">14:20 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=330">
+								<div class="wrap">
+									<span class="num">15:50 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=335">
+								<div class="wrap">
+									<span class="num">17:20 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li><a>
+								<div class="wrap">
+									<span class="num">18:50 </span>
+									<span class="txt">예약마감</span>
+								</div>
+							</a></li>
+										<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=345">
+								<div class="wrap">
+									<span class="num">20:20 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=350">
+								<div class="wrap">
+									<span class="num">21:50 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=355">
+								<div class="wrap">
+									<span class="num">23:20 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+												</ul>
+							</div><!--time-->
+			
+						</div><!--info_box-->
+					</div> <!--box-->
+				</div> <!--tm_box-->
+				<div class="tm_box">
+					<div class="box">
+						<div class="img_box">
+							<div class="img_wrap"><img src="/file/theme/27_1252036177.gif" ></div>
+						</div>
+
+						<div class="info_box">
+							<div class="tit">
+								<p class="name">기담정</p>
+								<p class="num">1호점</p>
+							</div>
+
+							<div class="info">
+								<div class="list hard">
+									<p>난이도 :</p>
+									<div class="star">
+										<img src="/layout/images/ico/fill_star.png" /> <img src="/layout/images/ico/fill_star.png" /> <img src="/layout/images/ico/fill_star.png" /> <img src="/layout/images/ico/fill_star.png" /> <img src="/layout/images/ico/star.png" />  
+									</div>
+								</div>
+								<div class="list">
+									<p>장르 : </p>
+								</div>
+								<div class="list">
+									<p>플레이시간 : 70</p>
+								</div>
+								<div class="list">
+									<p>인원 : 2~6명</p>
+								</div>
+							</div>
+										<div class="time">
+								<ul>
+										<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=1637">
+								<div class="wrap">
+									<span class="num">11:40 <img src='../images/board/sale.png'></span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=1647">
+								<div class="wrap">
+									<span class="num">13:10 <img src='../images/board/sale.png'></span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li><a>
+								<div class="wrap">
+									<span class="num">14:40 </span>
+									<span class="txt">예약마감</span>
+								</div>
+							</a></li>
+										<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=1667">
+								<div class="wrap">
+									<span class="num">16:10 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li><a>
+								<div class="wrap">
+									<span class="num">17:40 </span>
+									<span class="txt">예약마감</span>
+								</div>
+							</a></li>
+										<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=1687">
+								<div class="wrap">
+									<span class="num">19:10 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=1697">
+								<div class="wrap">
+									<span class="num">20:40 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=1707">
+								<div class="wrap">
+									<span class="num">22:10 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=1717">
+								<div class="wrap">
+									<span class="num">23:40 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+												</ul>
+							</div><!--time-->
+			
+						</div><!--info_box-->
+					</div> <!--box-->
+				</div> <!--tm_box-->
+				<div class="tm_box">
+					<div class="box">
+						<div class="img_box">
+							<div class="img_wrap"><img src="/file/theme/28_6918521244.gif" ></div>
+						</div>
+
+						<div class="info_box">
+							<div class="tit">
+								<p class="name">인앤아웃</p>
+								<p class="num">1호점</p>
+							</div>
+
+							<div class="info">
+								<div class="list hard">
+									<p>난이도 :</p>
+									<div class="star">
+										<img src="/layout/images/ico/fill_star.png" /> <img src="/layout/images/ico/fill_star.png" /> <img src="/layout/images/ico/fill_star.png" /> <img src="/layout/images/ico/star.png" /> <img src="/layout/images/ico/star.png" />  
+									</div>
+								</div>
+								<div class="list">
+									<p>장르 : </p>
+								</div>
+								<div class="list">
+									<p>플레이시간 : 65</p>
+								</div>
+								<div class="list">
+									<p>인원 : 2~4명</p>
+								</div>
+							</div>
+										<div class="time">
+								<ul>
+										<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=1727">
+								<div class="wrap">
+									<span class="num">12:00 <img src='../images/board/sale.png'></span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li><a>
+								<div class="wrap">
+									<span class="num">13:30 <img src='../images/board/sale.png'></span>
+									<span class="txt">예약마감</span>
+								</div>
+							</a></li>
+										<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=1747">
+								<div class="wrap">
+									<span class="num">15:00 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li><a>
+								<div class="wrap">
+									<span class="num">16:30 </span>
+									<span class="txt">예약마감</span>
+								</div>
+							</a></li>
+										<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=1767">
+								<div class="wrap">
+									<span class="num">18:00 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=1777">
+								<div class="wrap">
+									<span class="num">19:30 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=1787">
+								<div class="wrap">
+									<span class="num">21:00 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+											<li><a>
+								<div class="wrap">
+									<span class="num">22:30 </span>
+									<span class="txt">예약마감</span>
+								</div>
+							</a></li>
+										<li class="on"><a href="home.php?go=rev.make.input&rev_days=2026-08-24&theme_time_num=1798">
+								<div class="wrap">
+									<span class="num">24:00 </span>
+									<span class="txt">예약가능</span>
+								</div>
+							</a></li>
+												</ul>
+							</div><!--time-->
+			
+						</div><!--info_box-->
+					</div> <!--box-->
+				</div> <!--tm_box-->
+	</div> <!-- resv-->
+</div><!-- resv_wrap -->
+
+
+						</div><!--in_Layer-->
+					</div><!--sub_cont-->
+				</div><!--sub_contents-->
+			</div><!-- end : id : contents -->
+			<footer>
+				<div id="footer">
+					<div class="in_Layer">
+						<div class="info_wrap">
+							<h2 class="f_logo"><img src="../images/common/f_logo.png" /></h2>
+							<div class="f_info">
+								<div class="btn_wrap">
+									<div class="btn"><a href="javascript:fun_pop_agree()">이용약관</a></div>
+									<div class="btn"><a href="javascript:fun_pop_privacy()">개인정보처리방침</a></div>
+									<div class="btn"><a href="home.php?go=location">오시는길</a></div>
+								</div>
+								<div class="info">
+									<ul>
+										<li>대표자 : 김홍민</li>
+										<li>주소 : 인천광역시 부평구 부평문화로 75, 3, 4층</li>
+										<li>사업자 번호 : 257-88-02373</li>
+										<br />
+										<li>대표 번호 : 032.425.1737</li>
+										<li>이메일 : khm2n8n8@naver.com</li>
+									</ul>
+								</div>
+								<p class="copy">
+									Copyright ⓒ 2022 둠이스케이프 ALL RIGHT RESERVED. 
+									CREATED BY <a href="http://sinbiweb.co.kr?s_url=doomescape.com" target="_blank">SINBIWEB</a>.
+								</p>
+							</div><!-- f_info -->
+							<div class="f_sns">
+								<ul>
+									<li><a href="https://www.facebook.com/doomescape/" target="_blank">
+										<img src="../images/ico/facebook.png" />
+									</a></li>
+									<li><a href="https://www.instagram.com/doomescape/" target="_blank">
+										<img src="../images/ico/insta.png" />
+									</a></li>
+								</ul>
+							</div><!-- f_sns -->
+						</div><!-- info_wrap -->
+					</div><!-- in_Layer -->
+				</div><!-- End of #footer -->
+			</footer><!-- End of footer -->
+		</div><!-- End of #wrap -->
+	</body>
+</html>

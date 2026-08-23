@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -100,7 +101,8 @@ def verify(cafe: Cafe, target: date, *, save_fixtures: bool, user_agent: str, ti
         if save_fixtures and response.status_code:
             out = FIXTURE_ROOT / cafe.adapter_id
             out.mkdir(parents=True, exist_ok=True)
-            name = f"{cafe.id}-{spec.label or 'default'}-live"
+            safe_label = re.sub(r"[^0-9A-Za-z_.-]+", "_", spec.label) or "default"
+            name = f"{cafe.id}-{safe_label}-live"
             (out / f"{name}.html").write_bytes(raw)
             (out / f"{name}.meta.json").write_text(
                 json.dumps(

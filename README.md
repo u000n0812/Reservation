@@ -7,20 +7,24 @@
 
 ## 현재 상태
 
-**Stage 1 — Gate FAIL (실사이트 미검증).**
-필수 3개 카페의 어댑터를 모두 구현했다. 다만 egress 정책으로 대상 사이트에 접속할 수 없어
-fixture 가 재구성본이고, 실사이트 검증을 마치지 못했다.
-자세한 내용: [`docs/site-survey/README.md`](./docs/site-survey/README.md),
-[`tests/fixtures/README.md`](./tests/fixtures/README.md)
+**Stage 1 — Gate FAIL (3곳 중 2곳 실측 검증 완료).**
 
-| 카페 | 지역 | 어댑터 | 예약 현황 URL |
-|------|------|--------|----------------|
-| 지구별방탈출 | 홍대 | `earthstar` | `/reservation?branch=&theme=&date=` |
-| 둠이스케이프 | 확인 필요 | `revmake` | `/layout/res/home.php?go=rev.make&s_zizum=&rev_days=` |
-| 룸엘이스케이프 | 홍대 | `revmake` | `/home.php?go=rev.make&themeSeq=` |
+| 카페 | 지역 | 어댑터 | 예약 현황 URL | 실측 |
+|------|------|--------|----------------|------|
+| 지구별방탈출 | 홍대 | `earthstar` | `/reservation?branch=&theme=&date=` | **PASS** 143슬롯/14테마 |
+| 둠이스케이프 | 인천 | `revmake` | `/layout/res/home.php?go=rev.make&s_zizum=&rev_days=` | **PASS** 68슬롯/8테마 |
+| 룸엘이스케이프 | 홍대 | `revmake` | `/home.php?go=rev.make&themeSeq=` | JS 챌린지로 미검증 |
 
 `revmake` 어댑터는 같은 예약 솔루션을 쓰는 포인트나인·클레버타운·나비잠·황금열쇠에도
-설정만 추가하면 그대로 쓸 수 있다.
+설정만 추가하면 쓸 수 있다. 자세한 내용:
+[`docs/site-survey/`](./docs/site-survey/README.md), [`tests/fixtures/README.md`](./tests/fixtures/README.md)
+
+## 실사이트 검증
+
+```bash
+python scripts/verify_live.py                  # 전체 카페
+python scripts/verify_live.py --save-fixtures  # 원문을 fixture 로 저장
+```
 
 ## 네트워크 차단 — 원인과 해소 방법
 
@@ -78,15 +82,13 @@ roomlescape.com
 
 `Full` 로 바꿔도 되지만(모든 도메인 허용), 필요한 곳만 여는 `Custom` 을 권한다.
 
-### 해소 후 할 일
+### 적용 완료 (2026-08-23)
 
-```bash
-python scripts/verify_live.py --save-fixtures
-```
+위 설정으로 세 도메인이 열렸고 지구별·둠이스케이프는 실측 검증을 마쳤다.
 
-전 카페에 대해 실제 응답으로 파서를 돌리고, 원문을 fixture 로 저장한다.
-`PASS` 가 뜨면 Stage 1 Gate 의 마지막 조건이 충족된다.
-`FAIL` 이면 출력된 차이가 곧 실제 구조와의 차이이므로 그 부분만 고치면 된다.
+**주의: 허용 목록은 HTTPS 기준이다.** `http://` 로 요청하면 같은 호스트라도
+`Host not in allowlist` 403 이 돌아온다. `config/cafes.yaml` 의 `base_url` 은
+반드시 `https://` 로 둔다.
 
 ### 참고: 배포에는 영향 없음
 

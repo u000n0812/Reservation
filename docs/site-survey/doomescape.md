@@ -1,8 +1,8 @@
 # 둠이스케이프 (`doomescape`)
 
-- 지역: 참고자료상 인천 (확인 필요)
+- 지역: 인천 (실측 확인)
 - 어댑터: `revmake`
-- 조사일: 2026-08-23 (**문헌 조사** — 실사이트 접속 불가)
+- 조사일: 2026-08-23 (실사이트 접속)
 
 ## 조사 결과
 
@@ -10,28 +10,18 @@
 |------|-----|
 | 예약 현황 URL | `https://doomescape.com/layout/res/home.php?go=rev.make&s_zizum={지점}&rev_days=YYYY-MM-DD` |
 | 날짜 파라미터 | rev_days (YYYY-MM-DD) |
-| 응답 형태 | 서버 렌더링 PHP (동일 계열 사이트에서 axios GET/POST 로 수집 확인) |
-| 문자 인코딩 | EUC-KR 가능성 있음 → 자동 판별 |
-| 테마 식별자 출처 | 응답 HTML 에서 h3 로 추출 |
-| 예약가능 판정 | li a 에 class='end' 가 **없는** 경우 |
-| 마감 판정 | li a.end |
+| 응답 형태 | 서버 렌더링 PHP. 평문 GET 으로 충분 |
+| 문자 인코딩 | UTF-8 (구형 EUC-KR 아님) |
+| 테마 식별자 출처 | `div.info_box` 하나가 테마 하나. 테마명은 `.tit .name` |
+| 예약가능 판정 | `.time li` 안의 `span.txt` 가 "예약가능" (예약 링크 `a[href]` 동반) |
+| 마감 판정 | 같은 `span.txt` 가 "예약마감" (링크 없음) |
 | 로그인 필요 | 불필요 |
-| 하루치 요청 수 | 지점 당 1회 (지점 2곳 → 하루 2요청) |
-| 지점/테마 | s_zizum=1 (1호점), 2 (2호점) |
-
-## 근거
-
-xlxhollywood/scrd-crawling `PointNineCrawling.java` (동일 솔루션), boostcampwm2023/web03-LockFestival `goldenkey.crawler.ts` (교차검증)
+| 하루치 요청 수 | **지점당 1회** (2지점 → 하루 2요청) |
+| robots.txt | `User-agent:* / Allow:/` — 전면 허용 |
+| 지점/테마 | s_zizum=1 (1호점, 테마 4), 2 (2호점, 테마 4). DTH점(부평)은 미반영 |
 
 ## 검증 상태
 
-**미검증.** 이 세션은 대상 호스트에 접근할 수 없다(egress 정책 403).
-위 내용은 공개된 제3자 크롤러 구현에서 확인한 것이며, 실사이트 응답으로 확인하지 않았다.
+**검증 완료.** `scripts/verify_live.py` 로 실사이트 응답을 파싱해 확인했다.
 
-실측 방법:
-
-```bash
-python scripts/capture_fixture.py --site revmake --name doomescape-live "<위 URL>"
-```
-
-캡처 후 기존 테스트를 실사이트 fixture 로 돌리면 차이가 곧바로 드러난다.
+2026-08-24 기준 2요청으로 68슬롯(예약가능 45 / 마감 23), 8테마 파싱

@@ -28,8 +28,8 @@
 
 ## 현재 위치
 
-**Stage 1 — Gate FAIL.** 어댑터 2개(`revmake`, `earthstar`)로 필수 3개 카페를 모두 구현했으나,
-egress 정책으로 대상 사이트에 접속할 수 없어 **실사이트 검증을 못 했다.**
-fixture 는 공개 크롤러 구현 기반 재구성본이다.
-차단이 해소되기 전까지 Stage 2 로 넘어가지 않는다.
+**Stage 1 — Gate FAIL.** 어댑터 2개(`revmake`, `earthstar`)로 필수 3개 카페를 구현했고,
+**지구별방탈출·둠이스케이프는 실사이트로 검증 완료**(각 2요청/일).
+룸엘이스케이프만 JS 쿠키 챌린지 때문에 미검증이며, 이 세션의 Chromium 이
+프록시 HTTPS 를 못 해 캡처하지 못했다.
 상세: [`docs/STAGE_01.md`](./docs/STAGE_01.md), [`docs/site-survey/README.md`](./docs/site-survey/README.md)

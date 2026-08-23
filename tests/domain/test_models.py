@@ -153,21 +153,3 @@ def test_cafe_options_passthrough_for_non_mapping() -> None:
         }
     )
     assert cafe.option("k") == "v"
-
-
-def test_themes_for_branch_includes_unscoped_themes() -> None:
-    cafe = Cafe.model_validate(
-        {
-            "id": "c",
-            "name": "C",
-            "region": "other",
-            "base_url": "https://c.test/",
-            "adapter_id": "a",
-            "themes": [
-                {"id": "1", "name": "A", "branch": "2"},
-                {"id": "2", "name": "B"},
-            ],
-        }
-    )
-    assert [t.id for t in cafe.themes_for_branch("2")] == ["1", "2"]
-    assert [t.id for t in cafe.themes_for_branch("4")] == ["2"]

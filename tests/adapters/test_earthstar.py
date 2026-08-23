@@ -1,6 +1,6 @@
 """지구별 `/reservation` 어댑터.
 
-fixture 는 실사이트 캡처가 아니라 재구성본이다 (`tests/fixtures/README.md`).
+주 fixture 는 **실사이트에서 받은 원문**이다 (`tests/fixtures/README.md`).
 """
 
 from __future__ import annotations
@@ -18,120 +18,110 @@ from escape_alert.adapters.earthstar import EarthStarAdapter
 from escape_alert.config.loader import load_config
 from escape_alert.domain.models import SlotStatus
 
+# 실사이트 fixture 를 캡처한 날짜.
 TARGET = date(2026, 8, 24)
 CAFE = load_config().cafe("jigubyeol")
+
+
+def live(branch: str) -> object:
+    return fixture_response("earthstar", f"jigubyeol-{branch}-live", label=branch)
 
 
 def test_request_contract() -> None:
     assert_request_contract(EarthStarAdapter(), CAFE, TARGET)
 
 
-def test_one_request_per_branch_and_theme() -> None:
+def test_one_request_per_branch_with_all_themes() -> None:
+    # 테마별로 나눠 요청하면 30초 주기를 감당할 수 없다. 지점당 한 번만 부른다.
     specs = EarthStarAdapter().target_requests(CAFE, TARGET)
-    assert len(specs) == len(CAFE.themes) == 8
+    assert len(specs) == 2
     assert specs[0].url == "https://www.xn--2e0b040a4xj.com/reservation"
-    assert specs[0].params_dict() == {"branch": "2", "theme": "9", "date": "2026-08-24"}
-    assert specs[0].label == "2/9"
+    assert specs[0].params_dict() == {"branch": "2", "theme": "", "date": "2026-08-24"}
+    assert [s.label for s in specs] == ["2", "4"]
 
 
-def test_every_theme_is_requested_under_its_own_branch() -> None:
-    specs = EarthStarAdapter().target_requests(CAFE, TARGET)
-    pairs = {(s.params_dict()["branch"], s.params_dict()["theme"]) for s in specs}
-    assert ("4", "16") in pairs
-    assert ("2", "9") in pairs
-    # 지점이 다른 테마가 섞여 들어오면 안 된다.
-    for spec in specs:
-        params = spec.params_dict()
-        theme = next(t for t in CAFE.themes if t.id == params["theme"])
-        assert theme.branch == params["branch"]
+def test_live_branch_page_is_parsed() -> None:
+    result = assert_parse_contract(EarthStarAdapter(), CAFE, [live("2")], TARGET)
+    assert len(result.slots) == 59
+    themes = {s.key.theme_id for s in result.slots}
+    assert len(themes) == 6
+    assert "2:PINOCCHIO(피노키오)" in themes
+    assert "2:지난날을-잊었다" in themes
 
 
-def test_open_theme_page_is_parsed() -> None:
-    result = assert_parse_contract(
-        EarthStarAdapter(), CAFE, [fixture_response("earthstar", "theme-open", label="2/9")], TARGET
+def test_live_page_yields_both_statuses() -> None:
+    result = EarthStarAdapter().parse(CAFE, [live("2")], TARGET)
+    assert len(result.by_status(SlotStatus.AVAILABLE)) == 36
+    assert len(result.by_status(SlotStatus.SOLD_OUT)) == 23
+    assert not result.by_status(SlotStatus.UNKNOWN)
+
+
+def test_unavailable_label_maps_to_sold_out() -> None:
+    # 이 사이트는 "예약마감" 이 아니라 "예약불가" 로 표기한다.
+    result = EarthStarAdapter().parse(CAFE, [live("2")], TARGET)
+    labels = {s.raw_label for s in result.slots}
+    assert labels == {"예약가능", "예약불가"}
+    unavailable = next(s for s in result.slots if s.raw_label == "예약불가")
+    assert unavailable.status is SlotStatus.SOLD_OUT
+
+
+def test_specific_live_slot() -> None:
+    result = EarthStarAdapter().parse(CAFE, [live("2")], TARGET)
+    slot = next(
+        s
+        for s in result.slots
+        if s.key.theme_id == "2:PINOCCHIO(피노키오)" and s.key.start_time == time(10, 20)
     )
-    assert len(result.slots) == 3
-    assert len(result.by_status(SlotStatus.AVAILABLE)) == 2
-    assert len(result.by_status(SlotStatus.SOLD_OUT)) == 1
-    assert {s.key.theme_id for s in result.slots} == {"2:9"}
+    assert slot.status is SlotStatus.SOLD_OUT
+    assert slot.key.date == TARGET
 
 
-def test_status_comes_from_the_label_element() -> None:
-    result = EarthStarAdapter().parse(
-        CAFE, [fixture_response("earthstar", "theme-open", label="2/9")], TARGET
-    )
-    by_time = {s.key.start_time: s for s in result.slots}
-    assert by_time[time(13, 0)].status is SlotStatus.AVAILABLE
-    assert by_time[time(15, 20)].status is SlotStatus.SOLD_OUT
-    assert by_time[time(13, 0)].raw_label == "예약가능"
+def test_both_branches_stay_separate() -> None:
+    result = EarthStarAdapter().parse(CAFE, [live("2"), live("4")], TARGET)
+    branches = {s.key.theme_id.split(":", 1)[0] for s in result.slots}
+    assert branches == {"2", "4"}
+    assert len(result.slots) == 143
 
 
-def test_fully_booked_theme_has_no_available_slot() -> None:
-    result = EarthStarAdapter().parse(
-        CAFE, [fixture_response("earthstar", "theme-full", label="2/8")], TARGET
-    )
-    assert len(result.slots) == 2
-    assert not result.by_status(SlotStatus.AVAILABLE)
+def test_theme_list_comes_from_the_page_not_config() -> None:
+    # 카페가 테마를 교체해도 설정을 고칠 필요가 없어야 한다.
+    result = EarthStarAdapter().parse(CAFE, [live("4")], TARGET)
+    themes = {s.key.theme_id for s in result.slots}
+    assert "4:라스트코어" in themes, "페이지에 새로 생긴 테마가 반영되지 않았다"
+    assert len(themes) == 8
 
 
-def test_multiple_themes_keep_separate_keys() -> None:
-    result = EarthStarAdapter().parse(
-        CAFE,
-        [
-            fixture_response("earthstar", "theme-open", label="2/9"),
-            fixture_response("earthstar", "theme-full", label="2/8"),
-        ],
-        TARGET,
-    )
-    # 두 테마가 13:00 을 공유하지만 SlotKey 는 달라야 한다.
-    assert len(result.slots) == 5
-    assert {s.key.theme_id for s in result.slots} == {"2:9", "2:8"}
-
-
-def test_response_without_theme_label_is_rejected() -> None:
-    # 테마를 알 수 없는 응답을 슬롯으로 만들면 엉뚱한 테마에 알림이 간다.
-    result = EarthStarAdapter().parse(
-        CAFE, [fixture_response("earthstar", "theme-open", label="")], TARGET
-    )
+def test_theme_without_times_warns_but_keeps_others() -> None:
+    result = EarthStarAdapter().parse(CAFE, [fixture_response("earthstar", "no-times")], TARGET)
     assert result.is_empty
-    assert any("theme label" in w for w in result.warnings)
+    assert any("no time buttons" in w for w in result.warnings)
 
 
-def test_page_without_time_buttons_warns() -> None:
-    result = EarthStarAdapter().parse(
-        CAFE, [fixture_response("earthstar", "no-times", label="2/9")], TARGET
-    )
+def test_page_without_sections_warns() -> None:
+    result = EarthStarAdapter().parse(CAFE, [fixture_response("earthstar", "no-sections")], TARGET)
     assert result.is_empty
-    assert result.warnings
+    assert any("no theme section" in w for w in result.warnings)
 
 
-def test_edge_cases() -> None:
-    assert_edge_cases(EarthStarAdapter(), CAFE, TARGET)
-
-
-def test_malformed_buttons_are_skipped_with_warnings() -> None:
+def test_malformed_sections_are_skipped_with_warnings() -> None:
     result = EarthStarAdapter().parse(
-        CAFE, [fixture_response("earthstar", "malformed", label="2/9")], TARGET
+        CAFE, [fixture_response("earthstar", "malformed", label="2")], TARGET
     )
-    # 읽을 수 없는 시각은 경고, 중복 시각은 먼저 읽은 것만 남는다.
+    assert {s.key.theme_id for s in result.slots} == {"2:이상한-방"}
     assert len(result.slots) == 1
-    assert result.slots[0].status is SlotStatus.AVAILABLE
+    assert any("without a name" in w for w in result.warnings)
     assert any("unparsable time" in w for w in result.warnings)
 
 
 def test_error_response_is_reported_not_raised() -> None:
     result = EarthStarAdapter().parse(
         CAFE,
-        [fixture_response("earthstar", "theme-open", label="2/9", status_code=502)],
+        [fixture_response("earthstar", "jigubyeol-2-live", label="2", status_code=502)],
         TARGET,
     )
     assert result.is_empty
     assert any("502" in w for w in result.warnings)
 
 
-def test_label_without_separator_is_treated_as_the_theme() -> None:
-    from escape_alert.adapters.earthstar import _theme_id_from_label
-
-    assert _theme_id_from_label("9") == "9"
-    assert _theme_id_from_label("2/9") == "2:9"
-    assert _theme_id_from_label("") == ""
+def test_edge_cases() -> None:
+    assert_edge_cases(EarthStarAdapter(), CAFE, TARGET)
