@@ -7,17 +7,31 @@
 
 ## 현재 상태
 
-**Stage 1 — Gate FAIL (3곳 중 2곳 실측 검증 완료).**
+**Stage 1 — Gate PASS.** 대상 카페 2곳 모두 실사이트로 검증 완료.
 
-| 카페 | 지역 | 어댑터 | 예약 현황 URL | 실측 |
-|------|------|--------|----------------|------|
-| 지구별방탈출 | 홍대 | `earthstar` | `/reservation?branch=&theme=&date=` | **PASS** 143슬롯/14테마 |
-| 둠이스케이프 | 인천 | `revmake` | `/layout/res/home.php?go=rev.make&s_zizum=&rev_days=` | **PASS** 68슬롯/8테마 |
-| 룸엘이스케이프 | 홍대 | `revmake` | `/home.php?go=rev.make&themeSeq=` | JS 챌린지로 미검증 |
+| 카페 | 지역 | 어댑터 | 요청/일 | 실측 |
+|------|------|--------|---------|------|
+| 지구별방탈출 | 홍대 | `earthstar` | 2 | **PASS** 143슬롯 / 14테마 |
+| 둠이스케이프 | 인천 | `revmake` | 2 | **PASS** 68슬롯 / 8테마 |
 
-`revmake` 어댑터는 같은 예약 솔루션을 쓰는 포인트나인·클레버타운·나비잠·황금열쇠에도
-설정만 추가하면 쓸 수 있다. 자세한 내용:
-[`docs/site-survey/`](./docs/site-survey/README.md), [`tests/fixtures/README.md`](./tests/fixtures/README.md)
+룸엘이스케이프는 JS 쿠키 챌린지 때문에 대상에서 제외했다
+([사유와 복원 방법](./docs/site-survey/roomlescape.md)).
+
+## 카페 추가
+
+```bash
+python scripts/add_cafe.py "https://<카페>/예약페이지?date=2026-09-01"
+```
+
+기존 어댑터가 맞는지 자동으로 검사하고, 안 맞으면 CSS 셀렉터를 추정해
+`cafes.yaml` 에 붙여 넣을 YAML 을 만들어 준다. **대부분 코드 수정 없이 설정만으로 끝난다.**
+자세한 내용: [`docs/ADDING_A_CAFE.md`](./docs/ADDING_A_CAFE.md)
+
+| 어댑터 | 대상 |
+|--------|------|
+| `revmake` | `?go=rev.make` 계열 PHP 솔루션 (둠이스케이프, 포인트나인, 클레버타운, 나비잠, 황금열쇠 …) |
+| `earthstar` | `/reservation?branch=&theme=&date=` 계열 (지구별방탈출, play33 …) |
+| `declarative` | 그 외 — 설정에 CSS 셀렉터만 적으면 동작 |
 
 ## 실사이트 검증
 

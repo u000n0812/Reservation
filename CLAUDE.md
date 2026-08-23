@@ -25,11 +25,13 @@
 | [`docs/TECH_STACK.md`](./docs/TECH_STACK.md) | 기술 스택 · 아키텍처 · 대상 사이트 · 취소 감지 규칙 |
 | [`docs/STAGES.md`](./docs/STAGES.md) | Stage 1~8 전체 로드맵과 각 Gate |
 | [`docs/STAGE_01.md`](./docs/STAGE_01.md) | 현재 Stage 상세 명세 |
+| [`docs/ADDING_A_CAFE.md`](./docs/ADDING_A_CAFE.md) | 새 방탈출 카페 추가 방법 |
 
 ## 현재 위치
 
-**Stage 1 — Gate FAIL.** 어댑터 2개(`revmake`, `earthstar`)로 필수 3개 카페를 구현했고,
-**지구별방탈출·둠이스케이프는 실사이트로 검증 완료**(각 2요청/일).
-룸엘이스케이프만 JS 쿠키 챌린지 때문에 미검증이며, 이 세션의 Chromium 이
-프록시 HTTPS 를 못 해 캡처하지 못했다.
-상세: [`docs/STAGE_01.md`](./docs/STAGE_01.md), [`docs/site-survey/README.md`](./docs/site-survey/README.md)
+**Stage 1 — Gate PASS.** 지구별방탈출·둠이스케이프를 실사이트로 검증 완료(각 2요청/일).
+룸엘이스케이프는 JS 쿠키 챌린지로 대상 제외.
+카페 확장 구조(`declarative` 어댑터 · `scripts/add_cafe.py` · `docs/ADDING_A_CAFE.md`)를
+Stage 7 에서 앞당겨 반영했다.
+
+**Stage 2 는 사용자의 지시가 있을 때까지 시작하지 않는다.**

@@ -1,7 +1,8 @@
-# 룸엘이스케이프 (`roomlescape`)
+# 룸엘이스케이프 (`roomlescape`) — **대상 제외**
 
 - 지역: 홍대
 - 어댑터: `revmake`
+- 상태: **대상에서 제외** (2026-08-23, 사용자 결정)
 - 조사일: 2026-08-23 (실사이트 접속)
 
 ## 조사 결과
@@ -39,3 +40,29 @@
 이 표시를 보고 브라우저 렌더링 경로로 가져온다. 원문을 확보하면
 `themeSeq` 목록과 날짜 파라미터를 채우고 파서를 실제 구조에 맞춘다.
 
+
+## 다시 넣으려면
+
+챌린지를 통과한 원문만 있으면 된다.
+
+1. 브라우저로 예약 페이지를 열어 "다른 이름으로 저장" (원문 그대로, 디코딩 금지)
+2. `tests/fixtures/revmake/roomlescape-live.html` 에 배치
+3. `config/cafes.yaml` 에 항목 복원 (`requires_js: "true"` 포함)
+
+```yaml
+  - id: roomlescape
+    name: 룸엘이스케이프
+    region: hongdae
+    base_url: "https://www.roomlescape.com/"
+    adapter_id: revmake
+    enabled: true
+    options:
+      reservation_path: /home.php
+      branch_param: themeSeq
+      date_param: rev_days
+      branches: ["5"]
+      requires_js: "true"
+```
+
+구조가 `revmake` 와 다르면 `declarative` 어댑터로 셀렉터만 적어도 된다.
+[`../ADDING_A_CAFE.md`](../ADDING_A_CAFE.md) 참고.

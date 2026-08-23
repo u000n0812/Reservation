@@ -7,7 +7,7 @@
 |--------|--------|-----------|
 | [지구별방탈출](./jigubyeol.md) | `earthstar` | **완료** |
 | [둠이스케이프](./doomescape.md) | `revmake` | **완료** |
-| [룸엘이스케이프](./roomlescape.md) | `revmake` | 미완 (JS 챌린지) |
+| [룸엘이스케이프](./roomlescape.md) | — | **대상 제외** (JS 챌린지) |
 
 ## 네트워크
 

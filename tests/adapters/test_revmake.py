@@ -19,11 +19,28 @@ from tests.conftest import fixture_response
 
 from escape_alert.adapters.revmake import RevMakeAdapter
 from escape_alert.config.loader import load_config
-from escape_alert.domain.models import SlotStatus
+from escape_alert.domain.models import Cafe, Region, SlotStatus
 
 TARGET = date(2026, 8, 24)
 DOOM = load_config().cafe("doomescape")
-ROOML = load_config().cafe("roomlescape")
+
+# 같은 솔루션의 다른 배포본을 흉내 내는 카페. 설정 파일과 무관하게 테스트에서 만든다.
+# 이 어댑터가 둠이스케이프 전용이 아니라 솔루션 계열용임을 지킨다.
+OTHER = Cafe.model_validate(
+    {
+        "id": "othercafe",
+        "name": "다른카페",
+        "region": Region.OTHER,
+        "base_url": "https://other.test/",
+        "adapter_id": "revmake",
+        "options": {
+            "reservation_path": "/home.php",
+            "branch_param": "themeSeq",
+            "date_param": "rev_days",
+            "branches": ["5"],
+        },
+    }
+)
 
 
 def live(branch: str) -> object:
@@ -41,12 +58,11 @@ def test_doomescape_request_shape() -> None:
     assert specs[0].params_dict() == {"go": "rev.make", "s_zizum": "1", "rev_days": "2026-08-24"}
 
 
-def test_roomlescape_uses_its_own_path_and_param() -> None:
-    specs = RevMakeAdapter().target_requests(ROOML, TARGET)
-    assert specs[0].url == "https://www.roomlescape.com/home.php"
+def test_another_deployment_uses_its_own_path_and_param() -> None:
+    # 경로와 지점 파라미터명을 설정으로 바꿀 수 있어야 카페를 늘릴 수 있다.
+    specs = RevMakeAdapter().target_requests(OTHER, TARGET)
+    assert specs[0].url == "https://other.test/home.php"
     assert specs[0].params_dict() == {"go": "rev.make", "themeSeq": "5", "rev_days": "2026-08-24"}
-    # 이 사이트는 JS 쿠키 챌린지를 쓰므로 수집기가 브라우저로 렌더해야 한다.
-    assert specs[0].requires_js is True
 
 
 def test_live_branch_page_is_parsed() -> None:
@@ -105,7 +121,7 @@ def test_h3_fallback_layout_in_cp949() -> None:
     # 인코딩이 틀리면 테마명이 깨져 SlotKey 가 매번 달라진다.
     result = assert_parse_contract(
         RevMakeAdapter(),
-        ROOML,
+        OTHER,
         [fixture_response("revmake", "h3-fallback-cp949", label="5")],
         TARGET,
     )
@@ -115,7 +131,7 @@ def test_h3_fallback_layout_in_cp949() -> None:
 
 def test_fallback_does_not_bleed_slots_across_themes() -> None:
     result = RevMakeAdapter().parse(
-        ROOML, [fixture_response("revmake", "h3-fallback-cp949", label="5")], TARGET
+        OTHER, [fixture_response("revmake", "h3-fallback-cp949", label="5")], TARGET
     )
     per_theme: dict[str, int] = {}
     for slot in result.slots:
@@ -125,7 +141,7 @@ def test_fallback_does_not_bleed_slots_across_themes() -> None:
 
 def test_fallback_skips_empty_heading() -> None:
     result = RevMakeAdapter().parse(
-        ROOML, [fixture_response("revmake", "h3-empty-heading", label="5")], TARGET
+        OTHER, [fixture_response("revmake", "h3-empty-heading", label="5")], TARGET
     )
     assert result.is_empty
     assert result.warnings
@@ -165,9 +181,9 @@ def test_error_response_is_reported_not_raised() -> None:
     assert any("503" in w for w in result.warnings)
 
 
-@pytest.mark.parametrize("cafe_id", ["doomescape", "roomlescape"])
-def test_edge_cases(cafe_id: str) -> None:
-    assert_edge_cases(RevMakeAdapter(), load_config().cafe(cafe_id), TARGET)
+@pytest.mark.parametrize("cafe", [DOOM, OTHER], ids=["doomescape", "other-deployment"])
+def test_edge_cases(cafe: Cafe) -> None:
+    assert_edge_cases(RevMakeAdapter(), cafe, TARGET)
 
 
 def test_class_only_layout_infers_status_from_classes() -> None:

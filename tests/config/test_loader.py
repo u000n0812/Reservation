@@ -14,15 +14,14 @@ from escape_alert.domain.models import Region
 
 def test_default_config_file_loads() -> None:
     config = load_config()
-    assert {c.id for c in config.cafes} == {"jigubyeol", "doomescape", "roomlescape"}
+    assert {c.id for c in config.cafes} == {"jigubyeol", "doomescape"}
 
 
 def test_required_cafes_have_the_agreed_names_and_regions() -> None:
     config = load_config()
     assert config.cafe("jigubyeol").name == "지구별방탈출"
+    assert config.cafe("jigubyeol").region is Region.HONGDAE
     assert config.cafe("doomescape").name == "둠이스케이프"
-    assert config.cafe("roomlescape").name == "룸엘이스케이프"
-    assert config.cafe("roomlescape").region is Region.HONGDAE
 
 
 def test_agreed_settings() -> None:

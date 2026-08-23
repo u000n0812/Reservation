@@ -40,20 +40,36 @@ cafes:
       date_param: rev_days
       branches: ["1", "2"]     # 1호점, 2호점
 
-  # 룸엘이스케이프 홍대점 — 둠이스케이프와 같은 ?go=rev.make 계열이나
-  # 경로가 /home.php 이고 선택 파라미터가 themeSeq 다.
-  # 이 사이트는 JS 쿠키 챌린지(CUPID)를 걸어 두어 평문 요청으로는 본문을 받을 수 없다.
-  # requires_js=true 이면 Stage 2 수집기가 실제 브라우저로 렌더해서 가져온다.
-  # themeSeq 목록은 실측 후 채워야 한다 (확인된 값은 5 하나뿐).
-  - id: roomlescape
-    name: 룸엘이스케이프
-    region: hongdae
-    base_url: "https://www.roomlescape.com/"
-    adapter_id: revmake
-    enabled: true
-    options:
-      reservation_path: /home.php
-      branch_param: themeSeq
-      date_param: rev_days
-      branches: ["5"]
-      requires_js: "true"
+# ---------------------------------------------------------------------------
+# 카페 추가 방법: docs/ADDING_A_CAFE.md
+#
+#   1) 이미 있는 어댑터(revmake / earthstar)를 쓰는 사이트면 항목만 추가한다.
+#   2) 구조가 다르면 declarative 어댑터에 CSS 셀렉터를 적는다. 코드 수정 불필요.
+#   3) 둘 다 안 되면 어댑터를 새로 만든다.
+#
+# python scripts/add_cafe.py "<예약 페이지 URL>" 을 실행하면
+# 어떤 어댑터가 맞는지 검사하고 붙여 넣을 YAML 을 만들어 준다.
+#
+# declarative 예시:
+#
+#   - id: somecafe
+#     name: 어떤방탈출
+#     region: gangnam            # gangnam | hongdae | other
+#     base_url: "https://example.com/"
+#     adapter_id: declarative
+#     enabled: true
+#     options:
+#       reservation_path: /reservation
+#       params: ["date={date}", "branch={branch}"]
+#       branches: ["1", "2"]
+#       theme_selector: ".theme-box"
+#       theme_name_selector: "h3"
+#       slot_selector: ".times li"
+#       time_selector: ".time"
+#       status_selector: ".label"
+#       sold_out_class: "end"
+#
+# 제외된 카페
+#   룸엘이스케이프 — 모든 경로에 JS 쿠키 챌린지가 걸려 있어 평문 수집 불가.
+#                    자세한 내용: docs/site-survey/roomlescape.md
+# ---------------------------------------------------------------------------
