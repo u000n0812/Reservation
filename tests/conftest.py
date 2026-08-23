@@ -30,8 +30,13 @@ def fixture_response(
     url: str = "https://example.test/reserve",
     status_code: int = 200,
     declared: str | None = None,
+    label: str | None = None,
 ) -> RawResponse:
-    """fixture 원문을 수집기가 만들어 줄 형태(RawResponse)로 감싼다."""
+    """fixture 원문을 수집기가 만들어 줄 형태(RawResponse)로 감싼다.
+
+    ``label`` 은 수집기가 ``RequestSpec.label`` 을 그대로 실어 주는 값이다.
+    어떤 어댑터는 이 값으로만 응답이 어느 지점·테마의 것인지 알 수 있다.
+    """
     raw = fixture_bytes(site, name)
     text, encoding = decode_html(raw, declared)
     return RawResponse(
@@ -40,5 +45,5 @@ def fixture_response(
         text=text,
         encoding=encoding,
         fetched_at=datetime(2026, 8, 23, 9, 0, tzinfo=UTC),
-        label=name,
+        label=name if label is None else label,
     )

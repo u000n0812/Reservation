@@ -2,6 +2,7 @@
 #
 # 카페를 늘릴 때는 이 파일에 항목만 추가한다.
 # adapter_id 는 코드로 등록된 어댑터의 site_id 와 일치해야 한다.
+# options 는 어댑터가 해석하는 사이트별 파라미터다.
 
 settings:
   # 조회 날짜 범위: 오늘 ~ +30일 (오늘 포함 31일)
@@ -12,23 +13,52 @@ settings:
   user_agent: "escape-alert/0.1 (reservation cancellation notifier)"
 
 cafes:
+  # 지구별방탈출 — /reservation?branch=&theme=&date= 계열 (play33 과 동일 솔루션)
   - id: jigubyeol
     name: 지구별방탈출
-    region: gangnam
+    region: hongdae
     base_url: "https://www.xn--2e0b040a4xj.com/"
-    adapter_id: jigubyeol
+    adapter_id: earthstar
     enabled: true
+    options:
+      reservation_path: /reservation
+      branches: ["2", "4"]     # 2=홍대어드벤처점, 4=홍대라스트시티점
+    themes:
+      - { id: "9", name: "지난날을 잊었다", branch: "2" }
+      - { id: "8", name: "미스터리", branch: "2" }
+      - { id: "7", name: "퀘스트 : 여정의 시작", branch: "2" }
+      - { id: "16", name: "스텔라", branch: "4" }
+      - { id: "15", name: "纹身(문신)", branch: "4" }
+      - { id: "14", name: "멸종위기종 탐사대", branch: "4" }
+      - { id: "13", name: "스위티", branch: "4" }
+      - { id: "12", name: "섀도우", branch: "4" }
 
+  # 둠이스케이프 — ?go=rev.make 레거시 PHP 솔루션
+  # region: 참고 자료(2024년 기준)에는 1·2호점이 모두 인천으로 기록되어 있다.
+  #         강남 지점이 맞다면 region 을 gangnam 으로 고치면 된다.
   - id: doomescape
     name: 둠이스케이프
-    region: gangnam
+    region: other
     base_url: "https://doomescape.com/"
-    adapter_id: doomescape
+    adapter_id: revmake
     enabled: true
+    options:
+      reservation_path: /layout/res/home.php
+      branch_param: s_zizum
+      date_param: rev_days
+      branches: ["1", "2"]     # 1호점, 2호점
 
+  # 룸엘이스케이프 홍대점 — 둠이스케이프와 같은 ?go=rev.make 계열이나
+  # 경로가 /home.php 이고 선택 파라미터가 themeSeq 다. 확인된 값은 5 하나뿐이라
+  # 실측 후 themeSeq 목록을 채워야 한다.
   - id: roomlescape
     name: 룸엘이스케이프
     region: hongdae
-    base_url: "https://www.roomlescape.com/"
-    adapter_id: roomlescape
+    base_url: "http://www.roomlescape.com/"
+    adapter_id: revmake
     enabled: true
+    options:
+      reservation_path: /home.php
+      branch_param: themeSeq
+      date_param: rev_days
+      branches: ["5"]

@@ -112,3 +112,62 @@ def test_raw_response_ok(code: int, expected: bool) -> None:
         fetched_at=datetime(2026, 8, 23, tzinfo=UTC),
     )
     assert response.ok is expected
+
+
+def test_cafe_options_accept_scalars_and_lists() -> None:
+    cafe = Cafe.model_validate(
+        {
+            "id": "c",
+            "name": "C",
+            "region": "hongdae",
+            "base_url": "https://c.test/",
+            "adapter_id": "a",
+            "options": {"path": "/home.php", "branches": ["1", "2"]},
+        }
+    )
+    assert cafe.option("path") == "/home.php"
+    assert cafe.option_list("branches") == ("1", "2")
+
+
+def test_cafe_option_lookups_fall_back_to_defaults() -> None:
+    cafe = Cafe(
+        id="c",
+        name="C",
+        region=Region.OTHER,
+        base_url="https://c.test/",
+        adapter_id="a",
+    )
+    assert cafe.option("missing", "fallback") == "fallback"
+    assert cafe.option_list("missing", ("x",)) == ("x",)
+
+
+def test_cafe_options_passthrough_for_non_mapping() -> None:
+    cafe = Cafe.model_validate(
+        {
+            "id": "c",
+            "name": "C",
+            "region": "other",
+            "base_url": "https://c.test/",
+            "adapter_id": "a",
+            "options": (("k", ("v",)),),
+        }
+    )
+    assert cafe.option("k") == "v"
+
+
+def test_themes_for_branch_includes_unscoped_themes() -> None:
+    cafe = Cafe.model_validate(
+        {
+            "id": "c",
+            "name": "C",
+            "region": "other",
+            "base_url": "https://c.test/",
+            "adapter_id": "a",
+            "themes": [
+                {"id": "1", "name": "A", "branch": "2"},
+                {"id": "2", "name": "B"},
+            ],
+        }
+    )
+    assert [t.id for t in cafe.themes_for_branch("2")] == ["1", "2"]
+    assert [t.id for t in cafe.themes_for_branch("4")] == ["2"]

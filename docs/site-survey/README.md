@@ -15,7 +15,11 @@
 
 ## 현재 상태 (2026-08-23)
 
-**세 사이트 모두 조사하지 못했다.** 이 세션의 아웃바운드 트래픽은
+**직접 접속은 여전히 불가하지만, 문헌 조사로 세 사이트의 URL·DOM 구조를 확보했다.**
+사이트별 결과는 [`jigubyeol.md`](./jigubyeol.md) · [`doomescape.md`](./doomescape.md) ·
+[`roomlescape.md`](./roomlescape.md) 참고. 아래는 차단 자체에 대한 기록이다.
+
+### 접속 차단 이 세션의 아웃바운드 트래픽은
 조직 egress 정책을 적용하는 프록시를 통과하는데, 세 호스트 모두 CONNECT 단계에서
 403 으로 거부된다. 패키지 저장소(pypi.org 등) 외의 일반 인터넷은 열려 있지 않다.
 
@@ -25,7 +29,19 @@ connect_rejected  doomescape.com:443           gateway answered 403 to CONNECT
 connect_rejected  www.roomlescape.com:443      gateway answered 403 to CONNECT
 ```
 
-프록시 운영 지침상 정책 거부(403/407)는 우회하지 않고 보고한다.
+허용 목록은 **패키지 저장소와 GitHub 뿐**이다. 확인 결과:
+
+| 분류 | 결과 |
+|------|------|
+| pypi.org · files.pythonhosted.org · registry.npmjs.org · github.com · raw.githubusercontent.com | 허용 |
+| example.com · google.com · naver.com · wikipedia.org | 403 |
+| 다른 방탈출 사이트(keyescape, zeroworld 등) | 403 |
+| 우회 경로가 될 수 있는 호스트(r.jina.ai, web.archive.org, corsproxy 등) | 403 |
+
+즉 **접속 가능한 방탈출 사이트는 하나도 없다.** 프록시 운영 지침상 정책
+거부(403/407)는 우회하지 않고 보고한다. 우회용 중계 호스트도 모두 막혀 있어,
+스크래핑 도구를 바꾼다고 해결되는 문제가 아니다(차단 지점이 대상 사이트가 아니라
+우리 쪽 게이트웨이다).
 
 ### 해소 방법 (둘 중 하나)
 

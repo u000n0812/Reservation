@@ -28,6 +28,8 @@
 
 ## 현재 위치
 
-**Stage 1 — Gate FAIL.** 세 대상 사이트가 egress 정책으로 차단되어 실제 파서 미작성.
+**Stage 1 — Gate FAIL.** 어댑터 2개(`revmake`, `earthstar`)로 필수 3개 카페를 모두 구현했으나,
+egress 정책으로 대상 사이트에 접속할 수 없어 **실사이트 검증을 못 했다.**
+fixture 는 공개 크롤러 구현 기반 재구성본이다.
 차단이 해소되기 전까지 Stage 2 로 넘어가지 않는다.
 상세: [`docs/STAGE_01.md`](./docs/STAGE_01.md), [`docs/site-survey/README.md`](./docs/site-survey/README.md)

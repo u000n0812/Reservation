@@ -7,9 +7,20 @@
 
 ## 현재 상태
 
-**Stage 1 — Gate FAIL.** 골격·도메인 모델·어댑터 인터페이스·테스트 기반은 완성했으나,
-대상 세 사이트가 네트워크 정책으로 차단되어 실제 파서를 작성하지 못했다.
-자세한 내용: [`docs/site-survey/README.md`](./docs/site-survey/README.md)
+**Stage 1 — Gate FAIL (실사이트 미검증).**
+필수 3개 카페의 어댑터를 모두 구현했다. 다만 egress 정책으로 대상 사이트에 접속할 수 없어
+fixture 가 재구성본이고, 실사이트 검증을 마치지 못했다.
+자세한 내용: [`docs/site-survey/README.md`](./docs/site-survey/README.md),
+[`tests/fixtures/README.md`](./tests/fixtures/README.md)
+
+| 카페 | 지역 | 어댑터 | 예약 현황 URL |
+|------|------|--------|----------------|
+| 지구별방탈출 | 홍대 | `earthstar` | `/reservation?branch=&theme=&date=` |
+| 둠이스케이프 | 확인 필요 | `revmake` | `/layout/res/home.php?go=rev.make&s_zizum=&rev_days=` |
+| 룸엘이스케이프 | 홍대 | `revmake` | `/home.php?go=rev.make&themeSeq=` |
+
+`revmake` 어댑터는 같은 예약 솔루션을 쓰는 포인트나인·클레버타운·나비잠·황금열쇠에도
+설정만 추가하면 그대로 쓸 수 있다.
 
 ## 개발 환경
 

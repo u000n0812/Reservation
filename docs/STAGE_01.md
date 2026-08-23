@@ -2,7 +2,7 @@
 
 관련 문서: [`../COMMON_RULES.md`](../COMMON_RULES.md) · [`TECH_STACK.md`](./TECH_STACK.md) · [`STAGES.md`](./STAGES.md)
 
-**상태: 구현 완료 — 단, Gate FAIL (세 사이트 접근 차단)**
+**상태: 구현 완료 — Gate FAIL (실사이트 미검증)**
 
 ---
 
@@ -142,43 +142,48 @@ class SiteAdapter(Protocol):
 
 ## 7. 실행 기록 (2026-08-23)
 
-### 완료한 것
+### 완료
 
-| 항목 | 파일 | 상태 |
-|------|------|------|
-| 프로젝트 골격 · 툴링 | `pyproject.toml`, `.gitignore` | 완료 |
-| 도메인 모델 | `src/escape_alert/domain/models.py` | 완료 |
-| 라벨/날짜/시각 파싱 primitive | `src/escape_alert/domain/labels.py` | 완료 |
-| 어댑터 인터페이스 | `src/escape_alert/adapters/base.py` | 완료 |
-| 어댑터 레지스트리 | `src/escape_alert/adapters/registry.py` | 완료 |
-| 인코딩(EUC-KR/CP949) 처리 | `src/escape_alert/adapters/encoding.py` | 완료 |
-| 카페 레지스트리 | `config/cafes.yaml`, `src/escape_alert/config/loader.py` | 완료 |
-| fixture 캡처 스크립트 | `scripts/capture_fixture.py` | 완료 (실행은 차단) |
-| 어댑터 계약 스위트 | `tests/adapters/contract.py` | 완료 |
-| 참조 어댑터(테스트 더블) | `tests/adapters/fake_site.py` | 완료 |
+| 항목 | 파일 |
+|------|------|
+| 프로젝트 골격 · 툴링 | `pyproject.toml` |
+| 도메인 모델 (+ 카페별 `options`, `themes`) | `src/escape_alert/domain/models.py` |
+| 라벨/날짜/시각 파싱 primitive | `src/escape_alert/domain/labels.py` |
+| 어댑터 인터페이스 · 레지스트리 · 인코딩 | `src/escape_alert/adapters/{base,registry,encoding}.py` |
+| **`revmake` 어댑터** (둠이스케이프 · 룸엘이스케이프) | `src/escape_alert/adapters/revmake.py` |
+| **`earthstar` 어댑터** (지구별방탈출) | `src/escape_alert/adapters/earthstar.py` |
+| 카페 레지스트리 (URL·지점·테마 실값) | `config/cafes.yaml` |
+| 계약 스위트 · 참조 어댑터 | `tests/adapters/{contract,fake_site}.py` |
+| 사이트 조사 기록 | `docs/site-survey/*.md` |
+
+어댑터가 **2개로 3개 카페**를 담당한다. 둠이스케이프와 룸엘이스케이프는 같은
+`?go=rev.make` 레거시 솔루션이라 어댑터 하나를 공유한다. 같은 어댑터가
+포인트나인·클레버타운·나비잠·황금열쇠에도 그대로 적용된다(확장성 근거).
 
 ### 미완료 (차단)
 
 | 항목 | 사유 |
 |------|------|
-| 세 사이트 실측 조사 | egress 정책이 세 호스트 CONNECT 를 403 거부 |
-| 세 사이트 fixture | 위와 동일 |
-| `jigubyeol` / `doomescape` / `roomlescape` 파서 | 원문 없이는 작성·검증 불가 |
+| 실사이트 접속 조사 | egress 정책이 세 호스트 CONNECT 를 403 거부 |
+| 실사이트 캡처 fixture | 위와 동일 |
+| 파서의 실사이트 검증 | 위와 동일 |
 
-`tests/adapters/test_required_sites.py` 가 이 공백을 `xfail(strict=True)` 로 표시한다.
-어댑터가 등록되는 순간 strict xfail 이 XPASS 로 실패하므로, 표시를 지우는 것을 잊을 수 없다.
+현재 fixture 는 공개 크롤러 구현에서 확인한 구조를 **재구성**한 것이다
+(`tests/fixtures/README.md`). 따라서 테스트는 "파서가 문서화된 구조와 일치한다"만
+증명하며, "실제 사이트에서 동작한다"는 증명하지 못한다.
 
 ### Gate 판정
 
 | 조건 | 결과 |
 |------|------|
-| 3개 사이트 fixture 파싱 | **미달** (fixture 없음) |
-| `AVAILABLE`/`SOLD_OUT` 동시 식별 | 참조 어댑터에서만 확인 |
-| 계약 테스트 통과 | 참조 어댑터 통과, 실제 3개 어댑터 부재 |
+| 3개 사이트 fixture 파싱 | 재구성 fixture 로 통과 / **실사이트 미검증** |
+| `AVAILABLE`·`SOLD_OUT` 동시 식별 | 통과 (3개 카페 모두) |
+| 계약 테스트 통과 | 통과 (3개 어댑터 전부) |
 | 엣지 케이스 예외 미발생 | 통과 |
-| `pytest` 전체 통과 | 통과 (126 passed, 3 xfailed) |
-| `ruff check` | 통과 |
+| `pytest` 전체 통과 | 통과 (166 passed) |
+| `ruff check` / `ruff format` | 통과 |
 | `mypy` | 통과 |
 | 커버리지 80% 이상 | 통과 (100%) |
 
-**GATE RESULT: FAIL** — 필수 3개 사이트 파서가 없다. 원인은 코드 결함이 아니라 외부 접근 차단이다.
+**GATE RESULT: FAIL** — 실사이트로 검증하지 못했다. 코드 결함이 아니라 외부 접근 차단이 원인이며,
+차단 해소 후 fixture 를 교체해 테스트를 다시 돌리면 즉시 판정 가능하다.
