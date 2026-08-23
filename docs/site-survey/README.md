@@ -43,19 +43,14 @@ connect_rejected  www.roomlescape.com:443      gateway answered 403 to CONNECT
 스크래핑 도구를 바꾼다고 해결되는 문제가 아니다(차단 지점이 대상 사이트가 아니라
 우리 쪽 게이트웨이다).
 
-### 해소 방법 (둘 중 하나)
+### 해소 방법
 
-1. 해당 호스트를 egress 허용 목록에 추가한 뒤 `scripts/capture_fixture.py` 실행
+원인과 해소 절차는 [`../../README.md`](../../README.md) 의 "네트워크 차단 — 원인과 해소 방법"
+에 정리해 두었다. 요약하면 클라우드 환경의 network access 가 `Trusted`(개발 인프라 전용
+허용 목록)이라서 막힌 것이고, `Custom` 으로 바꿔 세 도메인을 추가하면 풀린다.
 
-   ```bash
-   python scripts/capture_fixture.py --site jigubyeol   --name 2026-08-23 "<예약 페이지 URL>"
-   python scripts/capture_fixture.py --site doomescape  --name 2026-08-23 "<예약 페이지 URL>"
-   python scripts/capture_fixture.py --site roomlescape --name 2026-08-23 "<예약 페이지 URL>"
-   ```
+해소 후:
 
-2. 네트워크가 되는 환경에서 위 스크립트를 실행하거나, 브라우저로 예약 페이지를
-   "다른 이름으로 저장"해 `tests/fixtures/<site_id>/<name>.html` 에 원문 그대로 넣는다.
-   (디코딩하지 말 것 — 인코딩 판별도 검증 대상이다.)
-
-fixture 가 들어오면 `tests/adapters/contract.py` 의 계약 함수를 그대로 재사용해
-사이트별 파서를 작성한다. 참조 구현은 `tests/adapters/fake_site.py`.
+```bash
+python scripts/verify_live.py --save-fixtures
+```

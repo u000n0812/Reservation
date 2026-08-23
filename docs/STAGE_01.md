@@ -185,5 +185,15 @@ class SiteAdapter(Protocol):
 | `mypy` | 통과 |
 | 커버리지 80% 이상 | 통과 (100%) |
 
-**GATE RESULT: FAIL** — 실사이트로 검증하지 못했다. 코드 결함이 아니라 외부 접근 차단이 원인이며,
-차단 해소 후 fixture 를 교체해 테스트를 다시 돌리면 즉시 판정 가능하다.
+**GATE RESULT: FAIL** — 실사이트로 검증하지 못했다.
+
+원인은 코드가 아니라 **클라우드 환경의 network access 설정(`Trusted`)** 이다.
+`Trusted` 허용 목록에는 개발 인프라(패키지 매니저·GitHub·클라우드)만 들어 있고
+일반 웹사이트는 종류를 불문하고 하나도 없다. 철도·영화관·티켓 사이트도 동일하게 403이다.
+자세한 내용과 해소 절차는 [`../README.md`](../README.md) 의 "네트워크 차단 — 원인과 해소 방법".
+
+해소 후 아래 한 줄로 Gate 를 닫을 수 있다.
+
+```bash
+python scripts/verify_live.py --save-fixtures
+```
