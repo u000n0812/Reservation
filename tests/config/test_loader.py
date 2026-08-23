@@ -100,3 +100,33 @@ def test_non_mapping_config_is_rejected(tmp_path: Path) -> None:
 def test_default_config_path_points_at_the_repo_file() -> None:
     assert DEFAULT_CONFIG_PATH.name == "cafes.yaml"
     assert DEFAULT_CONFIG_PATH.exists()
+
+
+def test_sweep_and_politeness_settings_are_configurable() -> None:
+    settings = load_config().settings
+    assert settings.hot_window_days == 3
+    assert settings.sweep_batch_size == 3
+    assert settings.min_host_interval_seconds == 1.0
+    assert settings.max_concurrency_per_host == 2
+
+
+def test_collector_planner_follows_the_configured_sweep() -> None:
+    from escape_alert.adapters import registry
+    from escape_alert.collect.collector import Collector
+
+    config = load_config()
+    collector = Collector(config=config, registry=registry, fetcher=None)  # type: ignore[arg-type]
+    assert collector.planner is not None
+    assert collector.planner.hot_window_days == config.settings.hot_window_days
+    assert collector.planner.batch_size == config.settings.sweep_batch_size
+
+
+def test_request_budget_for_the_real_config() -> None:
+    from escape_alert.adapters import registry
+    from escape_alert.collect.collector import Collector
+
+    config = load_config()
+    collector = Collector(config=config, registry=registry, fetcher=None)  # type: ignore[arg-type]
+    budget = collector.requests_per_cycle(date(2026, 8, 26))
+    # 카페 2곳 x 7날짜 x 2요청 = 28. 실측 약 38초/주기.
+    assert budget == 28

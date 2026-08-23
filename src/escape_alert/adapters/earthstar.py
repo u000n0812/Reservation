@@ -39,6 +39,9 @@ SITE_ID = "earthstar"
 _DEFAULT_PATH = "/reservation"
 _SLUG_STRIP = re.compile(r"[\s ]+")
 
+#: 예약 화면의 뼈대. 테마가 0개여도 그날 운영을 안 하는 정상 상태일 수 있다.
+_PAGE_MARKERS = ('select[name="theme"]', 'select[name="branch"]', ".res-item")
+
 
 class EarthStarAdapter:
     site_id = SITE_ID
@@ -60,6 +63,7 @@ class EarthStarAdapter:
         slots: list[Slot] = []
         warnings: list[str] = []
         seen: set[SlotKey] = set()
+        recognized = bool(responses)
 
         for response in responses:
             branch = response.label or "default"
@@ -68,6 +72,8 @@ class EarthStarAdapter:
                 continue
 
             soup = BeautifulSoup(response.text, "lxml")
+            if not any(soup.select_one(m) is not None for m in _PAGE_MARKERS):
+                recognized = False
             items = soup.select(".res-item")
             if not items:
                 warnings.append(f"no theme section found for branch {branch}")
@@ -105,7 +111,12 @@ class EarthStarAdapter:
 
         if not slots and not warnings:
             warnings.append("no slots parsed")
-        return ParseResult(cafe_id=cafe.id, slots=tuple(slots), warnings=tuple(warnings))
+        return ParseResult(
+            cafe_id=cafe.id,
+            slots=tuple(slots),
+            warnings=tuple(warnings),
+            page_recognized=recognized,
+        )
 
 
 def _theme_name(item: Tag) -> str:

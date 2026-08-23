@@ -7,7 +7,7 @@
 
 ## 현재 상태
 
-**Stage 1 — Gate PASS.** 대상 카페 2곳 모두 실사이트로 검증 완료.
+**Stage 2 — Gate PASS.** 수집기까지 완성. 실측 한 주기 28요청 / 약 38초, 14/14 성공.
 
 | 카페 | 지역 | 어댑터 | 요청/일 | 실측 |
 |------|------|--------|---------|------|
@@ -36,9 +36,12 @@ python scripts/add_cafe.py "https://<카페>/예약페이지?date=2026-09-01"
 ## 실사이트 검증
 
 ```bash
-python scripts/verify_live.py                  # 전체 카페
-python scripts/verify_live.py --save-fixtures  # 원문을 fixture 로 저장
+python scripts/verify_live.py       # 파서만 (Stage 1)
+python scripts/collect_once.py      # 수집기 전체 한 주기 (Stage 2)
 ```
+
+`collect_once.py` 는 robots 확인 · 호스트 간격 · 재시도 · 서킷 브레이커 ·
+날짜 스윕 · 부분 실패 판정을 모두 지난다.
 
 ## 네트워크 차단 — 원인과 해소 방법
 

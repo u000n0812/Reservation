@@ -24,14 +24,15 @@
 | [`COMMON_RULES.md`](./COMMON_RULES.md) | 공통 규칙 · Stage/Gate 원칙 · 8개 항목 보고 형식 |
 | [`docs/TECH_STACK.md`](./docs/TECH_STACK.md) | 기술 스택 · 아키텍처 · 대상 사이트 · 취소 감지 규칙 |
 | [`docs/STAGES.md`](./docs/STAGES.md) | Stage 1~8 전체 로드맵과 각 Gate |
-| [`docs/STAGE_01.md`](./docs/STAGE_01.md) | 현재 Stage 상세 명세 |
+| [`docs/STAGE_01.md`](./docs/STAGE_01.md) | Stage 1 상세 (파서·어댑터) |
+| [`docs/STAGE_02.md`](./docs/STAGE_02.md) | Stage 2 상세 (수집기) |
 | [`docs/ADDING_A_CAFE.md`](./docs/ADDING_A_CAFE.md) | 새 방탈출 카페 추가 방법 |
 
 ## 현재 위치
 
-**Stage 1 — Gate PASS.** 지구별방탈출·둠이스케이프를 실사이트로 검증 완료(각 2요청/일).
-룸엘이스케이프는 JS 쿠키 챌린지로 대상 제외.
-카페 확장 구조(`declarative` 어댑터 · `scripts/add_cafe.py` · `docs/ADDING_A_CAFE.md`)를
-Stage 7 에서 앞당겨 반영했다.
+**Stage 2 — Gate PASS.** 수집기 완성(재시도·robots·호스트 간격·서킷 브레이커·날짜 스윕).
+실측 한 주기 28요청 / 약 38초, 14/14 성공.
+대상 카페는 지구별방탈출·둠이스케이프 2곳. 룸엘이스케이프는 JS 챌린지로 제외.
+새 카페 추가는 [`docs/ADDING_A_CAFE.md`](./docs/ADDING_A_CAFE.md).
 
-**Stage 2 는 사용자의 지시가 있을 때까지 시작하지 않는다.**
+**Stage 3 은 사용자의 지시가 있을 때까지 시작하지 않는다.**

@@ -10,6 +10,15 @@ settings:
   # 폴링 주기(초)
   poll_interval_seconds: 30
   request_timeout_seconds: 15
+
+  # 날짜 스윕: 임박한 날짜(오늘~+3일)는 매 주기, 나머지는 3일씩 순환 조회한다.
+  # 전체 31일을 한 바퀴 도는 데 9주기(30초 주기 기준 약 4.5분).
+  # 실측: 한 주기 7일치 = 28요청 = 약 38초.
+  hot_window_days: 3
+  sweep_batch_size: 3
+  # 같은 호스트에 이보다 자주 붙지 않는다.
+  min_host_interval_seconds: 1.0
+  max_concurrency_per_host: 2
   user_agent: "escape-alert/0.1 (reservation cancellation notifier)"
 
 cafes:

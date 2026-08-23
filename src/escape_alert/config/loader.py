@@ -22,6 +22,15 @@ class Settings(BaseModel):
     request_timeout_seconds: int = Field(default=15, ge=1, le=120)
     user_agent: str = Field(default="escape-alert/0.1", min_length=1)
 
+    # 날짜 스윕: 임박한 날짜는 매 주기, 먼 날짜는 순환 조회한다.
+    # 실측(2026-08) 기준 요청 한 건이 1.4~1.9초라, 한 주기에 담는 날짜 수가
+    # 곧 주기 소요 시간을 정한다. 7일 기준 약 38초.
+    hot_window_days: int = Field(default=3, ge=0, le=30)
+    sweep_batch_size: int = Field(default=3, ge=1, le=30)
+    # 같은 호스트에 이보다 자주 붙지 않는다. 폴링 주기와 별개인 하한선.
+    min_host_interval_seconds: float = Field(default=1.0, ge=0.0)
+    max_concurrency_per_host: int = Field(default=2, ge=1, le=8)
+
     def date_range(self, today: date) -> list[date]:
         """조회 대상 날짜 목록 (오늘 포함)."""
         return [today + timedelta(days=i) for i in range(self.lookahead_days + 1)]

@@ -46,7 +46,7 @@
 |------|------|------|
 | 언어/런타임 | **Python 3.11+** | 스크래핑·파싱 생태계가 가장 두껍고, 텔레그램/스케줄러 라이브러리가 성숙 |
 | 패키지 관리 | **uv** + `pyproject.toml` | 빠르고 lock 파일로 재현 가능 |
-| HTTP 수집 | **httpx** (async) + **tenacity** | async 동시 수집, HTTP/2, 재시도/백오프 |
+| HTTP 수집 | **httpx** (async) | async 동시 수집, HTTP/2. 재시도·백오프는 직접 구현했다 — 정책이 짧고, 테스트에서 가짜 시계를 주입해 실제로 기다리지 않으려면 그쪽이 단순하다 |
 | HTML 파싱 | **BeautifulSoup4 + lxml** | CSS 셀렉터, 깨진 HTML 관대하게 처리(구형 사이트 대응) |
 | JS 렌더링 | **Playwright (Chromium)** | 정적 파싱이 불가능한 사이트 **전용 폴백**. 기본은 httpx |
 | 데이터 모델 | **pydantic v2** | 불변 모델 + 설정 검증 |

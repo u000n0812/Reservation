@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import date, datetime, time
 from enum import StrEnum
 
@@ -146,6 +147,15 @@ class ParseResult(_Frozen):
     cafe_id: str = Field(min_length=1)
     slots: tuple[Slot, ...] = ()
     warnings: tuple[str, ...] = ()
+    page_recognized: bool = True
+    """파서가 **페이지 자체는 알아봤는지**.
+
+    슬롯 0건에는 두 가지 뜻이 있고, 둘을 구분하지 못하면 손해가 생긴다.
+
+    - 예약 화면은 정상인데 그날 운영을 안 함 (`True`) → 정상적인 빈 결과다
+    - 사이트가 바뀌어 구조를 못 읽음 (`False`) → 스냅샷을 덮어쓰면 안 된다.
+      덮어쓰면 복구된 뒤 전부 콜드스타트가 되어 그 사이의 진짜 취소를 놓친다
+    """
 
     @field_validator("slots", mode="before")
     @classmethod
@@ -179,3 +189,54 @@ class ParseResult(_Frozen):
     @property
     def is_empty(self) -> bool:
         return not self.slots
+
+
+class FetchResult(_Frozen):
+    """카페 하나의 특정 날짜를 수집한 결과.
+
+    수집 실패를 **예외가 아닌 값**으로 표현한다. Stage 3 의 diff 엔진은
+    ``ok=False`` 인 결과로는 비교를 하지 않는다. 그래야 사이트 장애나 개편이
+    "모든 슬롯이 열렸다"는 허위 알림으로 번지지 않는다.
+    """
+
+    cafe_id: str = Field(min_length=1)
+    target_date: date
+    fetched_at: datetime
+    ok: bool
+    slots: tuple[Slot, ...] = ()
+    warnings: tuple[str, ...] = ()
+    error: str = ""
+
+    @field_validator("slots", "warnings", mode="before")
+    @classmethod
+    def _seq_to_tuple(cls, v: object) -> object:
+        return tuple(v) if isinstance(v, list) else v
+
+    @model_validator(mode="after")
+    def _failure_carries_no_slots(self) -> FetchResult:
+        # 실패한 수집의 슬롯을 흘려보내면 스냅샷이 오염되고 결국 오탐이 된다.
+        if not self.ok and self.slots:
+            raise ValueError("a failed FetchResult must not carry slots")
+        return self
+
+    @classmethod
+    def failure(
+        cls,
+        *,
+        cafe_id: str,
+        target_date: date,
+        fetched_at: datetime,
+        error: str,
+        warnings: Sequence[str] = (),
+    ) -> FetchResult:
+        return cls(
+            cafe_id=cafe_id,
+            target_date=target_date,
+            fetched_at=fetched_at,
+            ok=False,
+            warnings=tuple(warnings),
+            error=error,
+        )
+
+    def by_status(self, status: SlotStatus) -> tuple[Slot, ...]:
+        return tuple(s for s in self.slots if s.status is status)

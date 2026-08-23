@@ -56,6 +56,10 @@ _SOLD_OUT_CLASS = "end"
 _AVAILABLE_CLASS = "on"
 _SLUG_STRIP = re.compile(r"[\s\u00a0]+")
 
+#: 이 중 하나라도 있으면 "예약 화면은 제대로 받았다"고 본다.
+#: 테마가 0개여도 그날 운영을 안 하는 정상적인 상태일 수 있다.
+_PAGE_MARKERS = ('form[name="register"]', 'input[name="rev_days"]', ".resv_wrap", ".rev_wrap")
+
 
 @dataclass(frozen=True)
 class _Layout:
@@ -103,6 +107,7 @@ class RevMakeAdapter:
         slots: list[Slot] = []
         warnings: list[str] = []
         seen: set[SlotKey] = set()
+        recognized = bool(responses)
 
         for response in responses:
             branch = response.label or "default"
@@ -111,6 +116,8 @@ class RevMakeAdapter:
                 continue
 
             soup = BeautifulSoup(response.text, "lxml")
+            if not _page_recognized(soup):
+                recognized = False
             sections = _theme_sections(soup)
             if not sections:
                 warnings.append(f"no theme section found for branch {branch}")
@@ -143,7 +150,17 @@ class RevMakeAdapter:
 
         if not slots and not warnings:
             warnings.append("no slots parsed")
-        return ParseResult(cafe_id=cafe.id, slots=tuple(slots), warnings=tuple(warnings))
+        return ParseResult(
+            cafe_id=cafe.id,
+            slots=tuple(slots),
+            warnings=tuple(warnings),
+            page_recognized=recognized,
+        )
+
+
+def _page_recognized(soup: BeautifulSoup) -> bool:
+    """예약 화면의 뼈대가 보이는지. 테마가 없어도 그날 운영을 안 하는 것일 수 있다."""
+    return any(soup.select_one(marker) is not None for marker in _PAGE_MARKERS)
 
 
 def _theme_sections(soup: BeautifulSoup) -> list[tuple[str, list[Tag]]]:
