@@ -52,7 +52,7 @@
 | 데이터 모델 | **pydantic v2** | 불변 모델 + 설정 검증 |
 | 저장소 | **SQLite + SQLAlchemy 2.0 + aiosqlite** | 단일 프로세스에 충분, 파일 하나로 백업/이식 용이 |
 | 스케줄러 | **APScheduler (AsyncIOScheduler)** | 사이트별 주기/지터를 인프로세스로 관리 |
-| 알림 | **python-telegram-bot 21.x** | 알림 발송 + 구독 커맨드 수신을 한 라이브러리로 |
+| 알림 | **httpx 직접 호출** (Bot API) | Stage 4 에서 python-telegram-bot 대신 채택. 기존 스택이 이미 httpx 라 새 HTTP 클라이언트를 늘리지 않고, `respx` 목 방식도 Stage 2 수집기와 통일된다. 구독 커맨드 수신(Stage 5)이 필요해지면 재검토 |
 | 설정 | **YAML + pydantic-settings** | 카페 레지스트리는 YAML, 시크릿은 환경변수 |
 | 테스트 | **pytest, pytest-asyncio, respx, freezegun** | 네트워크 없이 fixture 기반 테스트 |
 | 품질 | **ruff, mypy(strict)** | Gate 판정의 객관적 근거 |
