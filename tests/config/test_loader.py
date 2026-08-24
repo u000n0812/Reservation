@@ -130,3 +130,28 @@ def test_request_budget_for_the_real_config() -> None:
     budget = collector.requests_per_cycle(date(2026, 8, 26))
     # 카페 2곳 x 7날짜 x 2요청 = 28. 실측 약 38초/주기.
     assert budget == 28
+
+
+def test_telegram_config_reads_from_environment() -> None:
+    from escape_alert.config.loader import TelegramConfig
+
+    config = TelegramConfig.from_env({"TELEGRAM_BOT_TOKEN": "123:abc", "TELEGRAM_CHAT_ID": "42"})
+    assert config.configured is True
+    assert config.bot_token == "123:abc"
+
+
+def test_telegram_config_defaults_to_unconfigured() -> None:
+    from escape_alert.config.loader import TelegramConfig
+
+    assert TelegramConfig.from_env({}).configured is False
+
+
+def test_telegram_config_partial_setup_is_not_configured() -> None:
+    from escape_alert.config.loader import TelegramConfig
+
+    assert TelegramConfig.from_env({"TELEGRAM_BOT_TOKEN": "x"}).configured is False
+
+
+def test_load_config_picks_up_telegram_settings_from_env() -> None:
+    config = load_config(env={"TELEGRAM_BOT_TOKEN": "123:abc", "TELEGRAM_CHAT_ID": "42"})
+    assert config.telegram.configured is True

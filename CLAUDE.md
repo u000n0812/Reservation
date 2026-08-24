@@ -27,12 +27,13 @@
 | [`docs/STAGE_01.md`](./docs/STAGE_01.md) | Stage 1 상세 (파서·어댑터) |
 | [`docs/STAGE_02.md`](./docs/STAGE_02.md) | Stage 2 상세 (수집기) |
 | [`docs/STAGE_03.md`](./docs/STAGE_03.md) | Stage 3 상세 (취소 감지) |
+| [`docs/STAGE_04.md`](./docs/STAGE_04.md) | Stage 4 상세 (텔레그램 알림) |
 | [`docs/ADDING_A_CAFE.md`](./docs/ADDING_A_CAFE.md) | 새 방탈출 카페 추가 방법 |
 
 ## 현재 위치
 
-**Stage 3 — Gate PASS.** 스냅샷 저장 + 취소 감지 엔진 완성.
-`SOLD_OUT → AVAILABLE` 만 이벤트로 승격, 오탐 방지 가드 6개(콜드스타트·수집실패·
-과거슬롯·UNKNOWN·CLOSED·쿨다운). 실사이트 콜드스타트→재수집 스모크 통과.
+**Stage 4 — Gate PASS (실제 발송 확인만 대기).** 텔레그램 발송·재시도·중복차단 완성.
+`TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` 환경변수가 없으면 자동으로 드라이런.
+자격증명이 오면 `python scripts/send_test_message.py` 로 즉시 확인 가능.
 
-**Stage 4 는 사용자의 지시가 있을 때까지 시작하지 않는다.**
+**Stage 5 는 사용자의 지시가 있을 때까지 시작하지 않는다.**

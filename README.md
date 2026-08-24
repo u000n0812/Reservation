@@ -7,7 +7,19 @@
 
 ## 현재 상태
 
-**Stage 3 — Gate PASS.** 취소 감지 엔진까지 완성. 실사이트 콜드스타트 → 재수집 검증 완료.
+**Stage 4 — Gate PASS (실제 발송 확인 대기).** 텔레그램 알림까지 완성.
+
+## 텔레그램 설정
+
+```bash
+export TELEGRAM_BOT_TOKEN="123456:AAA..."
+export TELEGRAM_CHAT_ID="123456789"
+python scripts/send_test_message.py
+```
+
+토큰이 없으면 자동으로 드라이런(실제 발송 없이 메시지 내용만 출력)으로 동작한다.
+chat_id 를 모르면 봇에게 메시지를 하나 보낸 뒤
+`https://api.telegram.org/bot<TOKEN>/getUpdates` 에서 확인한다.
 
 | 카페 | 지역 | 어댑터 | 요청/일 | 실측 |
 |------|------|--------|---------|------|

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+from collections.abc import Mapping
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
@@ -10,6 +12,9 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from escape_alert.domain.models import Cafe
+
+_ENV_BOT_TOKEN = "TELEGRAM_BOT_TOKEN"
+_ENV_CHAT_ID = "TELEGRAM_CHAT_ID"
 
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[3] / "config" / "cafes.yaml"
 
@@ -36,11 +41,39 @@ class Settings(BaseModel):
         return [today + timedelta(days=i) for i in range(self.lookahead_days + 1)]
 
 
+class TelegramConfig(BaseModel):
+    """봇 토큰·chat_id 는 시크릿이라 YAML 이 아니라 환경변수로만 읽는다.
+
+    ``cafes.yaml`` 에 토큰을 적어 두면 git 에 커밋될 위험이 있다.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    bot_token: str = Field(default="", min_length=0)
+    chat_id: str = Field(default="", min_length=0)
+
+    @property
+    def configured(self) -> bool:
+        """토큰과 chat_id 가 둘 다 있어야 실제 발송이 가능하다.
+
+        하나만 있으면(예: 토큰만 설정) 드라이런으로 취급한다 — 절반만 설정된
+        상태로 실수로 발송을 시도하다 실패하는 것보다, 명시적으로 드라이런임을
+        아는 편이 안전하다.
+        """
+        return bool(self.bot_token and self.chat_id)
+
+    @classmethod
+    def from_env(cls, env: Mapping[str, str] | None = None) -> TelegramConfig:
+        source = env if env is not None else os.environ
+        return cls(bot_token=source.get(_ENV_BOT_TOKEN, ""), chat_id=source.get(_ENV_CHAT_ID, ""))
+
+
 class AppConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     settings: Settings = Settings()
     cafes: tuple[Cafe, ...] = ()
+    telegram: TelegramConfig = Field(default_factory=TelegramConfig)
 
     @model_validator(mode="before")
     @classmethod
@@ -69,9 +102,12 @@ class AppConfig(BaseModel):
         raise KeyError(f"unknown cafe id: {cafe_id!r}")
 
 
-def load_config(path: Path | str | None = None) -> AppConfig:
+def load_config(
+    path: Path | str | None = None, *, env: Mapping[str, str] | None = None
+) -> AppConfig:
     config_path = Path(path) if path is not None else DEFAULT_CONFIG_PATH
     raw = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
     if not isinstance(raw, dict):
         raise ValueError(f"config root must be a mapping: {config_path}")
-    return AppConfig.model_validate(raw)
+    config = AppConfig.model_validate(raw)
+    return config.model_copy(update={"telegram": TelegramConfig.from_env(env)})

@@ -34,6 +34,26 @@ class SlotSnapshotRow(Base):
     __table_args__ = (Index("ix_slot_snapshot_cafe_date", "cafe_id", "slot_date"),)
 
 
+class NotificationLogRow(Base):
+    """발송 이력. 같은 취소 이벤트를 두 번 보내지 않기 위한 유일한 근거다.
+
+    이벤트 식별자는 (카페, 슬롯 키, 감지 시각)이다. 감지 시각까지 포함하는 이유:
+    같은 슬롯이 나중에 또 취소되면(Stage 3 쿨다운이 지난 뒤) 그건 별개의
+    알림거리이지 중복이 아니다.
+    """
+
+    __tablename__ = "notification_log"
+
+    cafe_id: Mapped[str] = mapped_column(String, primary_key=True)
+    theme_id: Mapped[str] = mapped_column(String, primary_key=True)
+    slot_date: Mapped[str] = mapped_column(String, primary_key=True)
+    start_time: Mapped[str] = mapped_column(String, primary_key=True)
+    detected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), primary_key=True)
+    sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    ok: Mapped[bool] = mapped_column(nullable=False)
+    error: Mapped[str] = mapped_column(Text, nullable=False, default="")
+
+
 class FetchLogRow(Base):
     """수집 성공/실패 이력. 운영 가시성·헬스체크용."""
 
