@@ -5,13 +5,17 @@ Stage 1 테스트는 네트워크에 접속하지 않는다. 저장된 원문 �
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+import pytest_asyncio
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from escape_alert.adapters.encoding import decode_html
 from escape_alert.domain.models import RawResponse
+from escape_alert.store.database import init_db, make_engine, session_scope
 
 FIXTURE_ROOT = Path(__file__).parent / "fixtures"
 
@@ -47,3 +51,13 @@ def fixture_response(
         fetched_at=datetime(2026, 8, 23, 9, 0, tzinfo=UTC),
         label=name if label is None else label,
     )
+
+
+@pytest_asyncio.fixture
+async def session() -> AsyncIterator[AsyncSession]:
+    """인메모리 SQLite 세션. `tests/store`, `tests/detect` 가 함께 쓴다."""
+    engine = make_engine("sqlite+aiosqlite:///:memory:")
+    await init_db(engine)
+    async with session_scope(engine) as s:
+        yield s
+    await engine.dispose()

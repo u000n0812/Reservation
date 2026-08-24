@@ -7,10 +7,14 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta, timezone
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
+
+#: 대상 카페가 모두 한국 사이트라 표시 시각은 KST 로 가정한다.
+#: 여러 시간대를 다루게 되면 Cafe 에 timezone 필드를 추가해야 한다.
+KST = timezone(timedelta(hours=9))
 
 
 class Region(StrEnum):
@@ -102,7 +106,8 @@ class SlotKey(_Frozen):
     start_time: time
 
     def starts_at(self) -> datetime:
-        return datetime.combine(self.date, self.start_time)
+        """이 슬롯의 시작 시각. 카페가 표시하는 시각대로 KST 로 해석한다."""
+        return datetime.combine(self.date, self.start_time, tzinfo=KST)
 
     def __str__(self) -> str:
         return f"{self.cafe_id}/{self.theme_id}@{self.date.isoformat()}T{self.start_time:%H:%M}"
@@ -240,3 +245,29 @@ class FetchResult(_Frozen):
 
     def by_status(self, status: SlotStatus) -> tuple[Slot, ...]:
         return tuple(s for s in self.slots if s.status is status)
+
+
+class CancellationEvent(_Frozen):
+    """`SOLD_OUT -> AVAILABLE` 전이 하나. DiffEngine 의 유일한 출력."""
+
+    cafe_id: str = Field(min_length=1)
+    slot_key: SlotKey
+    detected_at: datetime
+    previous_status: SlotStatus
+    booking_url: HttpUrl | None = None
+
+    @model_validator(mode="after")
+    def _slot_belongs_to_cafe(self) -> CancellationEvent:
+        if self.slot_key.cafe_id != self.cafe_id:
+            raise ValueError(
+                f"slot_key.cafe_id {self.slot_key.cafe_id!r} != cafe_id {self.cafe_id!r}"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _previous_status_must_be_sold_out(self) -> CancellationEvent:
+        # 취소 감지 규칙 자체가 SOLD_OUT -> AVAILABLE 뿐이다. 다른 값이 들어오면
+        # DiffEngine 이 규칙을 어긴 것이므로 모델 단계에서 막는다.
+        if self.previous_status is not SlotStatus.SOLD_OUT:
+            raise ValueError(f"previous_status must be SOLD_OUT, got {self.previous_status!r}")
+        return self

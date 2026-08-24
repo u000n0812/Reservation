@@ -8,7 +8,9 @@ import pytest
 from pydantic import ValidationError
 
 from escape_alert.domain.models import (
+    KST,
     Cafe,
+    CancellationEvent,
     ParseResult,
     RawResponse,
     Region,
@@ -31,7 +33,7 @@ def test_slot_key_is_hashable_and_value_equal() -> None:
 
 def test_slot_key_str_and_starts_at() -> None:
     assert str(KEY) == "c1/t1@2026-08-23T13:00"
-    assert KEY.starts_at() == datetime(2026, 8, 23, 13, 0)
+    assert KEY.starts_at() == datetime(2026, 8, 23, 13, 0, tzinfo=KST)
 
 
 def test_models_are_frozen() -> None:
@@ -153,3 +155,23 @@ def test_cafe_options_passthrough_for_non_mapping() -> None:
         }
     )
     assert cafe.option("k") == "v"
+
+
+def test_cancellation_event_requires_matching_cafe_id() -> None:
+    with pytest.raises(ValidationError, match="cafe_id"):
+        CancellationEvent(
+            cafe_id="other",
+            slot_key=KEY,
+            detected_at=datetime(2026, 8, 23, tzinfo=UTC),
+            previous_status=SlotStatus.SOLD_OUT,
+        )
+
+
+def test_cancellation_event_requires_previous_status_sold_out() -> None:
+    with pytest.raises(ValidationError, match="SOLD_OUT"):
+        CancellationEvent(
+            cafe_id="c1",
+            slot_key=KEY,
+            detected_at=datetime(2026, 8, 23, tzinfo=UTC),
+            previous_status=SlotStatus.AVAILABLE,
+        )
